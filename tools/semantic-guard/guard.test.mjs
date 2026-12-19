@@ -209,7 +209,8 @@ test('claude-session injects a short brief with the active step menu and the las
   assert.deepEqual(parked[0].dirty.sort(), ['lattice/frontier.json', 'wip.js']);
   const brief = hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext;
   assert.match(brief, /Active: CAP-2/);
-  assert.match(brief, /2 = Snap to bar/);
+  assert.match(brief, /Steps with commit evidence: 0 of 3/);
+  assert.match(brief, /2 \[no commits\] Snap to bar/);
   assert.match(brief, /Last session interrupted/);
   assert.ok(brief.length < 1200, `brief is ${brief.length} characters`);
   r.done();
@@ -245,5 +246,28 @@ test('install --claude-local merges the lifecycle hooks into settings.local.json
   inst('--uninstall');
   s = JSON.parse(readFileSync(path, 'utf8'));
   assert.deepEqual(s, { permissions: { allow: ['Bash(ls)'] }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'say done' }] }] } });
+  r.done();
+});
+
+test('the brief counts step evidence from commits and names unlinked work', () => {
+  const r = repo();
+  const commit = (msg, file) => { writeFileSync(join(r.dir, file), msg); r.g('add', '-A'); r.g('commit', '-q', '-m', msg); };
+  commit('feat(transport): loop drag (CAP-2 step 1)', 'a.js');
+  commit('feat(transport): snap\n\nCapability: CAP-2\nStep: 2', 'b.js');
+  commit('feat: undo', 'c.js');
+  const brief = hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext;
+  assert.match(brief, /2 of 3/);
+  assert.match(brief, /1 \[1 commit\] Loop region drag/);
+  assert.match(brief, /3 \[no commits\] Undo/);
+  assert.match(brief, /linked to no capability: \w+ feat: undo/);
+  assert.doesNotMatch(brief, /next is reconciliation/);
+  commit('feat: undo (CAP-2 step 3)', 'd.js');
+  const full = hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext;
+  assert.match(full, /no commit for that step mentions .*step 1: region/);
+  assert.doesNotMatch(full, /next is reconciliation/);
+  commit('feat(transport): drag the region edges (CAP-2 step 1)', 'e.js');
+  assert.match(hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext, /next is reconciliation/);
+  const short = spawnSync(process.execPath, [GUARD, 'claude-session'], { cwd: tmpdir(), encoding: 'utf8', input: JSON.stringify({ cwd: r.dir }), env: { ...process.env, LATTICE_BRIEF: 'short' } });
+  assert.match(JSON.parse(short.stdout).hookSpecificOutput.additionalContext, /2 = Snap to bar/);
   r.done();
 });

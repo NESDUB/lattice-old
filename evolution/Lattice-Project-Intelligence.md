@@ -1264,6 +1264,8 @@ Each runs on disposable copies with no real secrets and ends in a short research
 | E6 | **The map against a board** | Does the map beat GitHub's board and a plain graph for real questions? | Time and correctness finding the active path, a blocker's owner, impact, a variant's choice, stale evidence |
 | E7 | **Other runtimes** | Do the Codex and Antigravity adapters behave like Claude Code's? | Which events fire, what blocks, what fails open |
 
+**E1 has run** ([research 07](../research/07-brief-size.md)): all conditions got the plain facts; pasting the governance files cost most; a brief that concluded "every step has commits, next is reconciliation" made every agent miss an unfinished step, and a brief that listed the predicate words no commit mentions made every agent find it, at 42 percent less cost than no brief. The brief now hands over evidence and doubts, not verdicts.
+
 Each experiment compares variants inside Lattice; none compares Lattice with working without it (owner decision, December 19, 2026). E1 comes first because it is the cheapest and every session pays for the brief.
 
 ### Decisions for the owner

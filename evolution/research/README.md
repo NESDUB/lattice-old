@@ -12,6 +12,7 @@ Inputs gathered while shaping the evolution of Lattice. Each report is kept as r
 | 05b | [ChatGPT: discovery landscape](05b-chatgpt-discovery-landscape.md) · [brief](briefs/05-discovery-unknown-unknowns.md) | December 19, 2026 | Same question | Received, projects spot-checked |
 | 06a | [Gemini: agent runtime hooks](06a-gemini-agent-runtime-hooks.md) | December 19, 2026 | How can Claude Code, Codex and Antigravity CLI lifecycle hooks serve Lattice? | Received, Claude Code events spot-checked |
 | 06b | [ChatGPT: agent runtime hooks](06b-chatgpt-agent-runtime-hooks.md) | December 19, 2026 | Same question | Received, Claude Code events spot-checked |
+| 07 | [Experiment E1: brief size](07-brief-size.md) | December 19, 2026 | How much orientation should a session start with? | Run; brief changed to show evidence and doubts, not verdicts |
 
 ## Briefs
 

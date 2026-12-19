@@ -6,7 +6,7 @@ Deterministic course correction for the Lattice semantic layer (evolution chapte
 |---|---|---|
 | `git commit` | `commit-msg` hook | Prints warnings with the exact fix; blocks only governance breaks |
 | `git push` | `pre-push` hook (opt-in) | Blocks a direct push to the default branch (`LATTICE_GUARD_ALLOW_DEFAULT=1` overrides) |
-| Claude Code, session start | `claude-session` (SessionStart, also after compaction and resume) | Injects a brief of about 800 characters: branch, active capability and its step menu, last interruption, handoff baton, locked paths |
+| Claude Code, session start | `claude-session` (SessionStart, also after compaction and resume) | Injects a brief of about 1,100 characters: branch, active capability, each step's commit evidence and the predicate words no commit mentions, unlinked recent commits, last session snapshot, handoff baton, locked paths. It states evidence and doubts, never "done" (research 07). `LATTICE_BRIEF=short` gives the original step list |
 | Claude Code, before an action | `claude-pre` (PreToolUse on Bash and file edits) | Denies a push to the default branch and `gh pr merge`; asks the owner before an edit or shell write to a locked file or a GitHub write outside the branch. The reason and fix go to the agent and the owner |
 | Claude Code, after a commit | `claude-post` (PostToolUse on Bash) | Hands the agent the commit's warnings and fix inline, once per commit |
 | Claude Code, session end | `claude-interrupt` (SessionEnd; `Interrupt` once Claude Code accepts it, 2.1.332 rejects it) | Appends a parked-work snapshot (branch, head, active capability, uncommitted files, state `interrupted`) to `.git/lattice/parked.jsonl`. Local, never committed, no model |
