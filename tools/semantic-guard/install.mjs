@@ -53,7 +53,9 @@ const claudeHooks = {
   SessionStart: [{ hooks: [cmd('claude-session')] }],
   PreToolUse: [{ matcher: 'Bash|Edit|Write|MultiEdit|NotebookEdit', hooks: [cmd('claude-pre')] }],
   PostToolUse: [{ matcher: 'Bash', hooks: [cmd('claude-post')] }],
-  Interrupt: [{ hooks: [cmd('claude-interrupt')] }],
+  // Interrupt is documented but rejected by Claude Code 2.1.332 ("Unknown hook event"),
+  // so the parked snapshot is taken when the session ends instead.
+  SessionEnd: [{ hooks: [cmd('claude-interrupt')] }],
   Stop: [{ hooks: [cmd('claude-stop')] }],
 };
 const ours = (entry) => JSON.stringify(entry).includes(GUARD);

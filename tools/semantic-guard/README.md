@@ -9,7 +9,7 @@ Deterministic course correction for the Lattice semantic layer (evolution chapte
 | Claude Code, session start | `claude-session` (SessionStart, also after compaction and resume) | Injects a brief of about 800 characters: branch, active capability and its step menu, last interruption, handoff baton, locked paths |
 | Claude Code, before an action | `claude-pre` (PreToolUse on Bash and file edits) | Denies a push to the default branch and `gh pr merge`; asks the owner before an edit or shell write to a locked file or a GitHub write outside the branch. The reason and fix go to the agent and the owner |
 | Claude Code, after a commit | `claude-post` (PostToolUse on Bash) | Hands the agent the commit's warnings and fix inline, once per commit |
-| Claude Code, interrupt | `claude-interrupt` (Interrupt) | Appends a parked-work snapshot (branch, head, active capability, uncommitted files, state `interrupted`) to `.git/lattice/parked.jsonl`. Local, never committed, no model |
+| Claude Code, session end | `claude-interrupt` (SessionEnd; `Interrupt` once Claude Code accepts it, 2.1.332 rejects it) | Appends a parked-work snapshot (branch, head, active capability, uncommitted files, state `interrupted`) to `.git/lattice/parked.jsonl`. Local, never committed, no model |
 | Claude Code, end of turn | `claude-stop` (Stop) | Notes uncommitted work files to the owner; `uncommitted-at-stop: block` sends the agent back instead. Never loops (`stop_hook_active`) and stays quiet while background work runs |
 | Pull request | `range <base> <head>` | Markdown report in the job summary; never fails |
 | History | `replay [range] [--all]` | Counts what each rule would have flagged, using the project facts as of each commit |

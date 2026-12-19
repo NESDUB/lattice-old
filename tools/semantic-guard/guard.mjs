@@ -177,6 +177,8 @@ if (mode === 'claude-post') {
   const hook = json(readFileSync(0, 'utf8')) ?? {};
   const cmd = String(hook.tool_input?.command ?? '');
   if (hook.tool_name !== 'Bash' || !/\bgit\b[^|;&]*\bcommit\b/.test(cmd)) process.exit(0);
+  const gitHook = git(['rev-parse', '--git-path', 'hooks/commit-msg']);
+  if (gitHook && existsSync(gitHook) && readFileSync(gitHook, 'utf8').includes('lattice-semantic-guard')) process.exit(0); // the git hook already printed it
   if (hook.cwd) { try { process.chdir(hook.cwd); } catch { /* keep cwd */ } }
   const sha = git(['rev-parse', 'HEAD']);
   const gitDir = git(['rev-parse', '--git-dir']);
@@ -193,6 +195,13 @@ if (mode === 'claude-post') {
 // --- Claude Code lifecycle adapters ----------------------------------------
 // Each reads the hook JSON on stdin, works from the repository root, stays
 // local (no network) and fails open: any error exits 0 with no output.
+function dirtyFiles() {
+  try {
+    return execFileSync('git', ['status', '--porcelain=v1', '-z'], { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] })
+      .split('\0').filter(Boolean).filter((e) => /^[ MADRCU?!]{2} /.test(e)).map((e) => e.slice(3));
+  } catch { return []; }
+}
+
 function hookInput() {
   const hook = json(readFileSync(0, 'utf8')) ?? {};
   if (hook.cwd) { try { process.chdir(hook.cwd); } catch { /* keep cwd */ } }
@@ -247,6 +256,12 @@ if (mode === 'claude-pre') {
     if (!found.length) process.exit(0);
     const decision = found.some((x) => preLevel(x.key) === 'deny') ? 'deny' : 'ask';
     const reason = found.map((x) => `Lattice guard: ${x.message} Fix: ${x.fix}`).join('\n');
+    // In bypass mode there is no prompt to approve, so an "ask" would become a
+    // block the owner cannot lift. Let it through with the rule in front of the
+    // agent: authorization in the conversation counts (AGENTS.md rule 3).
+    if (decision === 'ask' && hook.permission_mode === 'bypassPermissions') {
+      say({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: `${reason}\nPermission prompts are bypassed in this session, so the action was not stopped. Proceed only if the owner authorized it in this conversation; otherwise undo it.` } });
+    }
     say({ systemMessage: reason, hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason } });
   } catch { process.exit(0); }
 }
@@ -262,8 +277,8 @@ if (mode === 'claude-interrupt') {
     const log = top && parkedLog();
     if (!log) process.exit(0);
     const f = facts();
-    const dirty = (git(['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3));
-    const entry = { at: new Date().toISOString(), event: hook.hook_event_name ?? 'Interrupt', session: hook.session_id ?? null, branch: git(['branch', '--show-current']), head: git(['rev-parse', 'HEAD']), capability: f.activeId, dirty, state: 'interrupted' };
+    const dirty = dirtyFiles();
+    const entry = { at: new Date().toISOString(), event: hook.hook_event_name ?? 'Interrupt', session: hook.session_id ?? null, branch: git(['branch', '--show-current']), head: git(['rev-parse', 'HEAD']), capability: f.activeId, dirty, state: hook.hook_event_name === 'Interrupt' ? 'interrupted' : 'stopped' };
     mkdirSync(dirname(log), { recursive: true });
     appendFileSync(log, JSON.stringify(entry) + '\n');
   } catch { /* fail open */ }
@@ -277,7 +292,7 @@ if (mode === 'claude-session') {
     const f = facts();
     const cap = f.activeId ? f.caps.get(f.activeId) : null;
     const branch = git(['branch', '--show-current']);
-    const dirty = (git(['status', '--porcelain']) ?? '').split('\n').filter(Boolean).length;
+    const dirty = dirtyFiles().length;
     const lines = [`Lattice brief (${hook.source ?? 'start'}): branch ${branch || '(detached)'} at ${git(['rev-parse', '--short', 'HEAD'])}${dirty ? `, ${dirty} uncommitted file${dirty > 1 ? 's' : ''}` : ''}.`];
     if (cap) {
       const title = cap.title ?? cap.name ?? cap.outcome ?? '';
@@ -287,7 +302,7 @@ if (mode === 'claude-session') {
     const log = parkedLog();
     if (log && existsSync(log)) {
       const last = readFileSync(log, 'utf8').trim().split('\n').slice(-1).map(json)[0];
-      if (last) lines.push(`Last interruption ${last.at.slice(0, 16)}: ${last.branch} at ${String(last.head).slice(0, 7)}, ${last.capability ?? 'no capability'}, ${last.dirty.length} uncommitted file(s).`);
+      if (last) lines.push(`Last session ${last.state} ${last.at.slice(0, 16)}: ${last.branch} at ${String(last.head).slice(0, 7)}, ${last.capability ?? 'no capability'}, ${last.dirty.length} uncommitted file(s).`);
     }
     if (existsSync('lattice/handoff.json')) lines.push('A handoff baton exists: run `bun run scripts/lattice.ts handoff check` first.');
     lines.push('Locked without owner authorization: ' + RULES.locked_paths.join(' ') + '.');
@@ -299,7 +314,7 @@ if (mode === 'claude-stop') {
   try {
     const { hook, top } = hookInput();
     if (!top || hook.stop_hook_active || (hook.background_tasks ?? []).length) process.exit(0);
-    const dirty = (git(['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3)).filter((x) => !isShared(x));
+    const dirty = dirtyFiles().filter((x) => !isShared(x));
     if (!dirty.length) process.exit(0);
     const note = `Lattice guard: ${dirty.length} changed work file(s) are not committed (${dirty.slice(0, 4).join(', ')}${dirty.length > 4 ? ', …' : ''}). Commit them with "Capability:" and "Step:" trailers, or say why they stay uncommitted.`;
     if (level('uncommitted-at-stop') === 'block') say({ decision: 'block', reason: note });

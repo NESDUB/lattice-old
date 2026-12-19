@@ -186,6 +186,10 @@ test('claude-pre denies pushes to the default branch and merges, asks for locked
   assert.equal(bash("sed -i '' 's/a/b/' lattice/map.json").hookSpecificOutput.permissionDecision, 'ask');
   assert.equal(bash('echo x > src/a.js'), null);
   assert.equal(bash('cat AGENTS.md'), null);
+  const bypass = hookRun('claude-pre', { tool_name: 'Bash', tool_input: { command: 'echo x > AGENTS.md' }, cwd: r.dir, permission_mode: 'bypassPermissions' });
+  assert.equal(bypass.hookSpecificOutput.permissionDecision, undefined);
+  assert.match(bypass.hookSpecificOutput.additionalContext, /authorized it in this conversation/);
+  assert.equal(hookRun('claude-pre', { tool_name: 'Bash', tool_input: { command: 'git push' }, cwd: r.dir, permission_mode: 'bypassPermissions' }).hookSpecificOutput.permissionDecision, 'deny');
   const edit = (file_path) => hookRun('claude-pre', { tool_name: 'Edit', tool_input: { file_path }, cwd: r.dir });
   const locked = edit(join(r.dir, 'lattice/frontier.json'));
   assert.equal(locked.hookSpecificOutput.permissionDecision, 'ask');
@@ -197,15 +201,16 @@ test('claude-pre denies pushes to the default branch and merges, asks for locked
 test('claude-session injects a short brief with the active step menu and the last interruption', () => {
   const r = repo();
   writeFileSync(join(r.dir, 'wip.js'), '1');
+  writeFileSync(join(r.dir, 'lattice/frontier.json'), readFileSync(join(r.dir, 'lattice/frontier.json'), 'utf8') + ' ');
   assert.equal(hookRun('claude-interrupt', { hook_event_name: 'Interrupt', session_id: 's1', cwd: r.dir }), null);
   const parked = readFileSync(join(r.dir, '.git/lattice/parked.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   assert.equal(parked.length, 1);
   assert.equal(parked[0].capability, 'CAP-2');
-  assert.deepEqual(parked[0].dirty, ['wip.js']);
+  assert.deepEqual(parked[0].dirty.sort(), ['lattice/frontier.json', 'wip.js']);
   const brief = hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext;
   assert.match(brief, /Active: CAP-2/);
   assert.match(brief, /2 = Snap to bar/);
-  assert.match(brief, /Last interruption/);
+  assert.match(brief, /Last session interrupted/);
   assert.ok(brief.length < 1200, `brief is ${brief.length} characters`);
   r.done();
 });
@@ -234,7 +239,7 @@ test('install --claude-local merges the lifecycle hooks into settings.local.json
   const inst = (...a) => spawnSync(process.execPath, [join(HERE, 'install.mjs'), r.dir, '--claude-local', ...a], { encoding: 'utf8' });
   inst(); inst();
   let s = JSON.parse(readFileSync(path, 'utf8'));
-  assert.deepEqual(Object.keys(s.hooks).sort(), ['Interrupt', 'PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']);
+  assert.deepEqual(Object.keys(s.hooks).sort(), ['PostToolUse', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop']);
   assert.equal(s.hooks.Stop.length, 2);
   assert.equal(s.hooks.PreToolUse.length, 1);
   inst('--uninstall');
