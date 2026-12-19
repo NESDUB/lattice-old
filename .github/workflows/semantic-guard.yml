@@ -1,0 +1,24 @@
+name: Lattice Semantic Guard
+
+# Reports how a pull request's commits follow the semantic-layer conventions
+# (tools/semantic-guard). Report only: it never fails and needs no write access.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Semantic guard report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Report
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node tools/semantic-guard/guard.mjs range "$BASE" "$HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
