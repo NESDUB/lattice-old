@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "description": "Course-correction rules for the Lattice semantic layer (evolution chapters 11 and 12). One file feeds the git hooks, the Claude Code hook and the pull request report. Levels: hint, warn, block. Blocks are reserved for governance.",
+  "trailers": {
+    "menu": [
+      "Capability",
+      "Step",
+      "Area",
+      "Blocked",
+      "Cleared",
+      "Variant",
+      "Assumed",
+      "Decision",
+      "Evidence",
+      "Refs"
+    ],
+    "standard": [
+      "Co-authored-by",
+      "Signed-off-by",
+      "Reviewed-by",
+      "Change-Id"
+    ],
+    "aliases": {
+      "Tests": "Evidence",
+      "Tested": "Evidence",
+      "Test": "Evidence",
+      "Cap": "Capability",
+      "Blocker": "Blocked",
+      "Assumption": "Assumed"
+    }
+  },
+  "shared_paths": [
+    "lattice/",
+    ".lattice/",
+    "docs/",
+    "README.md",
+    "CHANGELOG.md",
+    ".gitignore",
+    "evolution/",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md"
+  ],
+  "locked_paths": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".claude/",
+    "lattice/",
+    "scripts/lattice.ts",
+    "scripts/composition/",
+    "skills/lattice",
+    ".github/"
+  ],
+  "rules": {
+    "subject-format": {
+      "level": "hint"
+    },
+    "work-link": {
+      "level": "warn"
+    },
+    "unknown-trailer": {
+      "level": "hint"
+    },
+    "trailer-values": {
+      "level": "warn"
+    },
+    "locked-paths": {
+      "level": "warn"
+    },
+    "push-to-default-branch": {
+      "level": "block"
+    },
+    "single-active": {
+      "level": "block"
+    },
+    "dependency-cycle": {
+      "level": "block"
+    }
+  },
+  "owner_authorization_pattern": "\\bowner(?:'s)? (?:direction|authori[sz](?:ed|ation)|approv(?:ed|al)|decision|confirm(?:ed|ation)|request(?:ed)?)\\b|\\bauthori[sz]ed by the owner\\b"
+}
