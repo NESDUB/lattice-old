@@ -8,6 +8,10 @@ Inputs gathered while shaping the evolution of Lattice. Each report is kept as r
 | 03a | [Gemini: GitHub usage that conveys the map](03a-gemini-github-conveys-the-map.md) · [brief](briefs/03-github-conveys-the-map.md) | December 19, 2026 | How GitHub and git usage can convey all 25 things the evolution map must show (neutral brief) | Received, spot-checked; compiled without live web access per its own note. Synthesized in chapter 12 |
 | 03b | [ChatGPT: GitHub usage that conveys the map](03b-chatgpt-github-usage-project-evolution.md) · [brief](briefs/03-github-conveys-the-map.md) | December 19, 2026 | Same question as 03a | Received, spot-checked (corrects 01 and 03a on personal issue types and fields), synthesized in chapter 12 |
 | 04 | [Qualification experiment](04-qualification-experiment.md) · [script](experiments/04-qualification/experiment.mjs) | December 19, 2026 | Which representation of the work graph covers the 25 items best, at what cost, and how does it survive failures? | Run on a disposable private repository with synthetic data; synthesized in chapter 12 |
+| 05a | [Gemini: discovery landscape](05a-gemini-discovery-landscape.md) · [brief](briefs/05-discovery-unknown-unknowns.md) | December 19, 2026 | Discovery scan: what tools, mechanisms and practices exist for the ten jobs Lattice must do, including ones we have not thought to ask about? | Received, projects spot-checked |
+| 05b | [ChatGPT: discovery landscape](05b-chatgpt-discovery-landscape.md) · [brief](briefs/05-discovery-unknown-unknowns.md) | December 19, 2026 | Same question | Received, projects spot-checked |
+| 06a | [Gemini: agent runtime hooks](06a-gemini-agent-runtime-hooks.md) | December 19, 2026 | How can Claude Code, Codex and Antigravity CLI lifecycle hooks serve Lattice? | Received, Claude Code events spot-checked |
+| 06b | [ChatGPT: agent runtime hooks](06b-chatgpt-agent-runtime-hooks.md) | December 19, 2026 | Same question | Received, Claude Code events spot-checked |
 
 ## Briefs
 
