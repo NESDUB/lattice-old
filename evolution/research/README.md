@@ -7,6 +7,7 @@ Inputs gathered while shaping the evolution of Lattice. Each report is kept as r
 | 01 | [GitHub as the semantic and governance layer](01-github-native-semantics.md) | December 19, 2026 | Where is Lattice reinventing what GitHub and git already provide, and how should a project use GitHub so humans and AI agents understand it cheaply? | Received, spot-checked, synthesized in chapter 12 |
 | 03a | [Gemini: GitHub usage that conveys the map](03a-gemini-github-conveys-the-map.md) · [brief](briefs/03-github-conveys-the-map.md) | December 19, 2026 | How GitHub and git usage can convey all 25 things the evolution map must show (neutral brief) | Received, spot-checked; compiled without live web access per its own note. Synthesized in chapter 12 |
 | 03b | [ChatGPT: GitHub usage that conveys the map](03b-chatgpt-github-usage-project-evolution.md) · [brief](briefs/03-github-conveys-the-map.md) | December 19, 2026 | Same question as 03a | Received, spot-checked (corrects 01 and 03a on personal issue types and fields), synthesized in chapter 12 |
+| 04 | [Qualification experiment](04-qualification-experiment.md) · [script](experiments/04-qualification/experiment.mjs) | December 19, 2026 | Which representation of the work graph covers the 25 items best, at what cost, and how does it survive failures? | Run on a disposable private repository with synthetic data; synthesized in chapter 12 |
 
 ## Briefs
 

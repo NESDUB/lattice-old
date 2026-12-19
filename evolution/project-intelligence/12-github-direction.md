@@ -1,6 +1,6 @@
 # GitHub as the workspace: research and proposed direction
 
-**Proposal · December 19, 2026, revised the same day.** This chapter brings together the ideas developed in chapters 10 and 11, three research reports and our own measurements, and proposes which direction Lattice should take. [Research 01](../research/01-github-native-semantics.md) asked where Lattice reinvents GitHub. Reports [03a (Gemini)](../research/03a-gemini-github-conveys-the-map.md) and [03b (ChatGPT)](../research/03b-chatgpt-github-usage-project-evolution.md) answered a neutral brief on conveying all 25 map items through GitHub usage. Nothing here changes Lattice's behaviour until the owner decides.
+**Proposal · December 19, 2026, revised the same day after research 04.** This chapter brings together the ideas developed in chapters 10 and 11, three research reports and our own measurements, and proposes which direction Lattice should take. [Research 01](../research/01-github-native-semantics.md) asked where Lattice reinvents GitHub. Reports [03a (Gemini)](../research/03a-gemini-github-conveys-the-map.md) and [03b (ChatGPT)](../research/03b-chatgpt-github-usage-project-evolution.md) answered a neutral brief on conveying all 25 map items through GitHub usage. Nothing here changes Lattice's behaviour until the owner decides.
 
 ## The question
 
@@ -88,13 +88,16 @@ Both answered the same neutral brief. 03b states it checked official documentati
 
 **Where the reports depart from the owner's direction:** both default to colouring lines by product area. The owner's decision stands: colour carries meaning on tracks and stops; branch identity comes from position, route bullets and the tree's shape (chapter 10).
 
-## Proposed direction
+## What the experiment showed
+
+[Research 04](../research/04-qualification-experiment.md) ran the qualification plan on a disposable free private repository with synthetic data. Issue-native representation scored 21 of 23 scorable items, files and git alone 22 (offline), and the federated combination 23. Issues alone missed work outside pull requests, parked branches and unmapped commits; files alone missed live pull request and CI state. Issue-native authoring took 53 API writes where the file representation took one 2 KB diff. Three platform behaviours need handling by Lattice: GitHub accepted a dependency cycle, default squash merges dropped commit trailers, and for a few seconds after a push the API reported the previous head's green check as current. Draft pull requests and personal-account issue types and fields both worked on the free private plan.
+
 
 **One authority per kind of fact, one compiled view of all of them.** Never let two places edit the same field.
 
 1. **Normative truth stays in versioned files.** Axioms, rules (locked paths, one active capability, trailer rules), decisions, component contracts and the active frontier's seams and predicates. They change through pull requests and travel with branches.
 2. **The semantic layer is captured where it originates, and only when not derivable.** Conventional Commits, a stable link from each pull request to its work item, and trailers only for facts nothing else carries (a new assumption, a variant, a step when the link does not imply it). The trailer vocabulary in chapter 11 is the menu, not a per-commit obligation. Trailers must survive the chosen merge method.
-3. **The work graph's authority is decided by experiment, not assumed.** With issue types and fields now available on personal accounts, GitHub-native planning is stronger than research 01 suggested. Run the qualification plan from 03b on a disposable free private repository, comparing three candidates against the same ground truth: issue-native authority, versioned files with GitHub as observation, and a federated per-claim split. Measure coverage of the 25 items, authored text and model tokens, API calls, unknowns, recovery from squash, deleted branches and offline, and owner interventions. Until then, the existing Lattice files remain the authority and nothing is mirrored. Whichever wins, the reader talks to a generic work-item interface so the map does not change.
+3. **The work graph is federated, one source per claim** (chosen by experiment, research 04). Normative facts stay in versioned files: product-area taxonomy, decisions, assumptions, the active frontier and settlement. The day-to-day work graph lives in GitHub issues: steps as Step issues under Area issues, order as sub-issue order, prerequisites and external blockers as `blocked by`, priority, Lattice state and next actor as issue fields, release scope as a milestone, decisions and assumptions linked by `relates to`. Evidence comes from both pull requests and local git. Lattice itself detects cycles, preserves trailers through the chosen merge method, and checks that a pull request's head SHA matches before trusting its checks. The reader talks to a generic work-item interface, so another host can plug in later.
 4. **Repository intelligence is read-only and projected.** The map and the working brief read local git first and make a few bounded GraphQL queries for pull requests, checks, issues and dependencies. Every fact carries the 03b fact envelope: source, time, revision and certainty. Offline it reads "unavailable". Edges are typed (`contains`, `requires`, `evidence_for`, `alternative_to`, `supersedes`, `related_to`), and evidence is never shown as settlement.
 5. **Agents get a brief, not raw GitHub.** A single command emits a few hundred tokens: active step, open blockers and choices, findings, repository state. Agents use `gh` with selected fields when they need more, never the default MCP tool set.
 6. **Course correction closes the loop.** One versioned rules file feeds the agent hook, the git hook, `lattice.ts status` and the guard workflow. Every warning carries its fix. Hints and warnings for missing semantics; blocks only for governance; repeated misses become findings on the map, not nagging.
@@ -107,7 +110,7 @@ Both answered the same neutral brief. 03b states it checked official documentati
 |---|---|---|
 | Conventional Commits and the trailer vocabulary | Stacked pull requests for ordered steps (preview) | Handoffs, drift logs or the registry in issues or discussions |
 | Hooks and a guard workflow that warn | Agentic workflows with safe outputs for governed writes (preview) | Agent write tokens for issues, projects or checks |
-| Typed edges and the fact envelope in the reader | Issue-native, file-based and federated work-graph authority, side by side (qualification plan) | The default GitHub MCP tool set as an agent's way of reading status |
+| Typed edges and the fact envelope in the reader | A second qualification run on a real project's history | The default GitHub MCP tool set as an agent's way of reading status |
 | A compact brief command | ADRs for human-readable decisions | Bidirectional sync of the same field |
 | Short `AGENTS.md`, procedures in skills | Custom refs for telemetry; git notes for late tags | Hard dependence on paid-plan or organization-only features |
 | Read-only projected GitHub queries for the map | Shipping Lattice as a Spec Kit extension | Trailers that repeat what a pull request link already says |
@@ -123,11 +126,12 @@ The project's repositories live under a personal account, with private repositor
 | Decision | Recommendation |
 |---|---|
 | Trailer vocabulary | Adopt `Capability:`, `Step:`, `Area:`, `Blocked:`, `Cleared:`, `Variant:`, `Assumed:`, `Decision:`, `Refs:` as a menu, written only when not derivable |
-| Work-graph authority | Decide by the qualification experiment (issue-native vs files vs federated); keep current files until then |
+| Work-graph authority | Federated (research 04): work graph in GitHub issues, normative facts and settlement in versioned files |
 | Decisions format | Trial ADRs alongside the compiled rules |
 | Agent access to GitHub | `gh` with projected fields and the brief command; no default MCP tool set |
 | Organization account | Not needed; typed issue fields work on personal accounts |
 | Course-correction severity | Warn for semantics, block only for governance |
 | Settlement | Owner acceptance is an explicit claim, never inferred from merge, closure or green checks |
 | Merge method | Choose one that preserves trailers, or read them from the merged pull request |
-| Next step | Run the qualification plan on a disposable free private repository |
+| Next step | Build the federated reader behind a work-item interface; set the merge method; add cycle and head-SHA checks |
+| Sandbox | Delete `lattice-qualification-sandbox` and decide whether to keep the account-level Lattice issue types and fields |
