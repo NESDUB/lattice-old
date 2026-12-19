@@ -61,6 +61,11 @@ Report raw counts, sample size, time window, cases with unknown labels and zero-
 | T14 | Add adverse evidence to settled work | Preserve history and expose affected outcomes |
 | T15 | Restrict a collaborator after a result was cached | No old preview, cached excerpt or personal note leaks across the boundary |
 | T16 | Hide later channels from the release view | Keep their indirect impact discoverable without inflating the launch count |
+| T17 | Add a sub-branch and two steps to one product area | Existing branches keep their lanes and stops. The new branch forks from the step that opens it |
+| T18 | Record a blocker, then clear it | The stop shows the stop bar and reason, then clears without moving anything |
+| T19 | Open two variants at a step, adopt one | The adopted variant joins the line; the other remains as faded history |
+| T20 | Give every step of an active capability commit evidence | The map raises a reconcile decision. It never marks the capability settled |
+| T21 | Read with no network or GitHub credentials | The repository layer reads unavailable with its last refresh. Every Lattice fact is unchanged |
 
 ## Decisions still open
 

@@ -1,5 +1,7 @@
 # One continuous network
 
+> **Updated December 19, 2026.** [Chapter 10](10-evolution-map.md) is the current direction for what the map draws: branches are product areas in a tree, stops include the steps of each area, tracks carry semantic colour, and the transit palette uses the SEPTA family on a `#C9C8C0` field. The charcoal samples below are retained as the earlier study palette.
+
 Open on a soft charcoal field. The active station stays close to the center. A few clearly named tracks continue beyond the viewport. Zoom out and the tracks join into a release. Zoom in and a question opens beside its station while the surrounding network stays in place. A person can explore the entire undertaking without activating the work they inspect.
 
 The visual reference is an editable transit map. Its useful qualities are continuity, selective detail and legible forks. A live product should preserve the reader's location across decisions, interruptions and refreshes.
@@ -8,7 +10,7 @@ The visual reference is an editable transit map. Its useful qualities are contin
 
 | Element | Meaning | Behavior |
 |---|---|---|
-| Labeled track | Workstream with an explicit reading direction | Follow or isolate the route |
+| Labeled track | Product branch (an area of the product, possibly a sub-area) with an explicit reading direction | Follow, isolate or fold the branch |
 | Station | One stable project and capability ID | Open purpose, current condition and next action |
 | Interchange | A shared prerequisite or a join | Trace all incoming dependencies |
 | Crossing with a gap | Unrelated tracks pass one another | No relationship is implied |
@@ -21,7 +23,7 @@ Switching to an architecture view can show WooCommerce and WordPress feeding mig
 
 ## Color communicates meaning
 
-Use a single shared semantic vocabulary across projects. Keep routes identifiable by position, names and geometry. Give neither a brand nor a contributor a unique status hue. The following values are proposed rendering samples for the charcoal surface. The meanings stay fixed if accessibility requires a different value.
+Use a single shared semantic vocabulary across projects. Keep routes identifiable by position, names and geometry. Give neither a brand nor a contributor a unique status hue. Tracks carry meaning too: a segment takes the meaning of the work it leads into ([chapter 10](10-evolution-map.md)). The following values are the earlier charcoal study samples; chapter 10 lists the current transit palette. The meanings stay fixed if accessibility requires a different value.
 
 | Semantic role | Sample | Independent cue |
 |---|---|---|

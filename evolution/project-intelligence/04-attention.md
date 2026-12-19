@@ -55,6 +55,10 @@ Here shipping has already settled and the owner has answered the catalog questio
 
 Each sentence should open its source. Group multiple affected stations under the same cause. On refresh, reconsider a dismissed hint only if its relevant evidence or agreed review condition changed. An unrelated commit should never resurrect a dismissed alert.
 
+## Priority on the evolution map
+
+On the map of [chapter 10](10-evolution-map.md), the partition above becomes visible on the branches themselves. The step to continue is marked on its line. A blocker carries its reason and who clears it. A capability whose steps all have commit evidence but which is still active raises a decision to reconcile. A step that would unblock another branch shows the link it would free. Priority stays explainable: every highlight names the fact it came from.
+
 ## What learning means here
 
 An initial layout can improve through constraint solving alone. A local preference can remember that a person routinely defers non-urgent reviews until Friday. A stored correction can keep a particular report associated with a station. All three can work without training a model.

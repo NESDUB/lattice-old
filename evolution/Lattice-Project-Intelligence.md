@@ -1,8 +1,10 @@
 # Lattice · Project intelligence and the living roadmap
 
-**Evolution proposal · December 18, 2026**  
+**Evolution proposal · December 18, 2026 · vision updated December 19, 2026**  
 **Starting point** · [Lattice at 4369aad](https://github.com/NESDUB/lattice/tree/4369aad3ae3e7dccd518b374713d242ecdf106da)  
 **Scope** · Design and evaluation only. The examples are synthetic. No runtime behavior changes.
+
+**The vision.** Lattice gives a project a visual reference of its own evolution: a transit map whose branches are the parts of the product, whose stops are the ordered steps that move each part forward, and whose markings show blockers, open implementation choices, priorities and what the repository actually contains. Working on the transport bar means finishing a sequence of steps before the next piece of UI can start, and some of them can be blocked; the arrangement view is a different branch of the same front end. The map makes that architecture, its dependency chains and its decision variants visible at a glance. [Chapter 10](project-intelligence/10-evolution-map.md) states this direction in full; where earlier chapters differ, chapter 10 is current.
 
 **Make it safe to follow a new idea without losing the old one.** Let the repository remember the work. Let ordinary code keep the roadmap current. Bring in a model only for a specific judgment or a requested task.
 
@@ -12,7 +14,7 @@
 | Understand ambiguous language | Optional ranking of permitted historical excerpts, starting with a Jev experiment | Direct links and local search provide the brief |
 | Explore a complex tradeoff or implement a change | Explicitly scoped work by a contributor or reasoning agent | A person can use the same decision view and project rules |
 
-The proposed experience is one continuously navigable network. Figma supplies the design vocabulary and can present controls. Every color carries a consistent meaning. A station can show what changed, ask for a decision or help someone return to work. Project authority stays in Lattice.
+The proposed experience is one continuously navigable network of product branches. Figma supplies the design vocabulary and can present controls. Every color carries a consistent meaning on stops and tracks alike. Read-only repository intelligence (commits, branches, pull requests, checks and issues) is part of the foundation. A station can show what changed, ask for a decision or help someone return to work. Project authority stays in Lattice.
 
 ## Contents
 
@@ -25,7 +27,10 @@ The proposed experience is one continuously navigable network. Figma supplies th
 7. [From a button to a governed action](#from-a-button-to-a-governed-action)
 8. [Empress Signs rehearsal](#empress-signs-rehearsal)
 9. [How to decide what to build](#how-to-decide-what-to-build)
-10. [Example records](#example-records)
+10. [The project evolution map](#the-project-evolution-map)
+11. [The semantic layer](#the-semantic-layer)
+12. [GitHub as the workspace: research and proposed direction](#github-as-the-workspace:-research-and-proposed-direction)
+13. [Example records](#example-records)
 
 ## A project you can return to
 
@@ -42,11 +47,15 @@ A customer can pick a sign, customize it and see a price. The product page looks
 
 This is an illustrative return visit. Every sentence can come from saved facts, a graph query and a short template. Even if every model is offline, the owner should still get this answer when those facts are available. When only a narrative survived, say which files are missing.
 
+### The map is the project's evolution
+
+The return visit happens on a map of the product itself. Each branch is a part of the product, each stop is a step that moves it forward, and blockers, open choices and repository status sit on the stops they concern. The answers above are located on that map: "Where was I?" points at a step on a branch, not at an abstract capability. [Chapter 10](10-evolution-map.md) describes the map and the records it needs.
+
 ### What belongs in Lattice
 
 Lattice already carries project intent, constraints, dependencies and the active work boundary. A separate tracker would make someone keep two copies of those facts current. Give the existing project a read-only interpretation first, then expose the same interpretation to a command line, a continuous map, a decision view and an agent.
 
-A **capability** is an observable outcome. A **station** is its position on the map. A **route** groups related outcomes. A **frontier** is the one capability currently opened for detailed work. A **checkpoint** would preserve the context of an interruption. A **projection** is a view that can be rebuilt from its sources.
+A **capability** is an observable outcome. A **station** (or stop) is a position on the map: a capability or one of its steps. A **branch** (route) is a product area, part of a tree that grows from the project's trunk. A **frontier** is the one capability currently opened for detailed work. A **checkpoint** would preserve the context of an interruption. A **projection** is a view that can be rebuilt from its sources.
 
 | A person asks | What the system should show | What the system needs |
 |---|---|---|
@@ -106,6 +115,12 @@ bun run scripts/lattice.ts resolve evolution/README.md
 ```
 
 Read the reported diagnostics. In particular, [status](https://github.com/NESDUB/lattice/blob/4369aad3ae3e7dccd518b374713d242ecdf106da/scripts/lattice.ts#L1876-L1893) can return zero while its output contains issues. A repository-only client can read the four cold-start files identified in the agent contract and compare handoff bindings through Git. Indicate which checks were unavailable. Never claim a local working tree is clean based on the remote branch alone.
+
+### What the repository does not know yet
+
+The map in [chapter 10](10-evolution-map.md) needs facts no baseline file records: a tree of product areas, ordered steps on each area, recorded blockers and implementation variants. `map.json` holds capabilities and prerequisites only, and done predicates exist for the active frontier alone. Extending Lattice to record these facts is a governed change that needs an owner decision. Until then the map can show capabilities and prerequisites, and anything else is a labelled sample.
+
+Git and GitHub already know a great deal: which commits name a capability step, which branches are ahead of their base, which pull requests, checks and issues exist. Chapter 10 reads them as an optional, read-only layer.
 
 ### Proposed flow of information
 
@@ -265,6 +280,10 @@ Here shipping has already settled and the owner has answered the catalog questio
 
 Each sentence should open its source. Group multiple affected stations under the same cause. On refresh, reconsider a dismissed hint only if its relevant evidence or agreed review condition changed. An unrelated commit should never resurrect a dismissed alert.
 
+### Priority on the evolution map
+
+On the map of [chapter 10](10-evolution-map.md), the partition above becomes visible on the branches themselves. The step to continue is marked on its line. A blocker carries its reason and who clears it. A capability whose steps all have commit evidence but which is still active raises a decision to reconcile. A step that would unblock another branch shows the link it would free. Priority stays explainable: every highlight names the fact it came from.
+
 ### What learning means here
 
 An initial layout can improve through constraint solving alone. A local preference can remember that a person routinely defers non-urgent reviews until Friday. A stored correction can keep a particular report associated with a station. All three can work without training a model.
@@ -341,6 +360,8 @@ The full cost also includes missed context, extra reading, latency and maintenan
 
 ## One continuous network
 
+> **Updated December 19, 2026.** [Chapter 10](10-evolution-map.md) is the current direction for what the map draws: branches are product areas in a tree, stops include the steps of each area, tracks carry semantic colour, and the transit palette uses the SEPTA family on a `#C9C8C0` field. The charcoal samples below are retained as the earlier study palette.
+
 Open on a soft charcoal field. The active station stays close to the center. A few clearly named tracks continue beyond the viewport. Zoom out and the tracks join into a release. Zoom in and a question opens beside its station while the surrounding network stays in place. A person can explore the entire undertaking without activating the work they inspect.
 
 The visual reference is an editable transit map. Its useful qualities are continuity, selective detail and legible forks. A live product should preserve the reader's location across decisions, interruptions and refreshes.
@@ -349,7 +370,7 @@ The visual reference is an editable transit map. Its useful qualities are contin
 
 | Element | Meaning | Behavior |
 |---|---|---|
-| Labeled track | Workstream with an explicit reading direction | Follow or isolate the route |
+| Labeled track | Product branch (an area of the product, possibly a sub-area) with an explicit reading direction | Follow, isolate or fold the branch |
 | Station | One stable project and capability ID | Open purpose, current condition and next action |
 | Interchange | A shared prerequisite or a join | Trace all incoming dependencies |
 | Crossing with a gap | Unrelated tracks pass one another | No relationship is implied |
@@ -362,7 +383,7 @@ Switching to an architecture view can show WooCommerce and WordPress feeding mig
 
 ### Color communicates meaning
 
-Use a single shared semantic vocabulary across projects. Keep routes identifiable by position, names and geometry. Give neither a brand nor a contributor a unique status hue. The following values are proposed rendering samples for the charcoal surface. The meanings stay fixed if accessibility requires a different value.
+Use a single shared semantic vocabulary across projects. Keep routes identifiable by position, names and geometry. Give neither a brand nor a contributor a unique status hue. Tracks carry meaning too: a segment takes the meaning of the work it leads into ([chapter 10](10-evolution-map.md)). The following values are the earlier charcoal study samples; chapter 10 lists the current transit palette. The meanings stay fixed if accessibility requires a different value.
 
 | Semantic role | Sample | Independent cue |
 |---|---|---|
@@ -419,6 +440,7 @@ A store owner presses **Compare import options**. The map previews two routes. T
 | Figma widget | Place interactive controls and limited shared summaries on the canvas | [Interaction runs on the initiating client](https://developers.figma.com/docs/widgets/how-widgets-run/). [Widget state is shared](https://developers.figma.com/docs/widgets/widget-state/). Keep private drafts elsewhere |
 | Figma plugin | Refresh a managed region, bind variables, compare layer changes or repair mappings | [Plugins run on demand](https://developers.figma.com/docs/plugins/). A closed editor cannot host the scheduler |
 | Local viewer or web application | Continuous navigation, accessible outline, authenticated previews and action receipts | Can operate independently of the design file. A local-only view can omit all remote services |
+| GitHub (read-only) | Commit evidence for steps, branch ahead/behind, pull requests, checks and issues attached to stops ([chapter 10](10-evolution-map.md)) | Reads through the user's own credentials. Never writes, merges or changes project state. Shows freshness and degrades to unavailable offline |
 | Optional external runner | Observe approved Git events, generate a scheduled review or run a scoped agent job | Requires separate authority, credentials, limits and delivery. A completed job says nothing about the freshness of an open canvas |
 
 **Smallest real bridge.** Start with a link to a read-only review page for a station. Resolve identity and permissions there, render the latest authorized data and require an explicit action for any write. Keep tokens, credentials, customer information and instruction text out of the URL. A view-only collaborator can use a separately authorized review page without receiving repository write access.
@@ -646,6 +668,11 @@ Report raw counts, sample size, time window, cases with unknown labels and zero-
 | T14 | Add adverse evidence to settled work | Preserve history and expose affected outcomes |
 | T15 | Restrict a collaborator after a result was cached | No old preview, cached excerpt or personal note leaks across the boundary |
 | T16 | Hide later channels from the release view | Keep their indirect impact discoverable without inflating the launch count |
+| T17 | Add a sub-branch and two steps to one product area | Existing branches keep their lanes and stops. The new branch forks from the step that opens it |
+| T18 | Record a blocker, then clear it | The stop shows the stop bar and reason, then clears without moving anything |
+| T19 | Open two variants at a step, adopt one | The adopted variant joins the line; the other remains as faded history |
+| T20 | Give every step of an active capability commit evidence | The map raises a reconcile decision. It never marks the capability settled |
+| T21 | Read with no network or GitHub credentials | The repository layer reads unavailable with its last refresh. Every Lattice fact is unchanged |
 
 ### Decisions still open
 
@@ -662,6 +689,449 @@ Report raw counts, sample size, time window, cases with unknown labels and zero-
 Disable remote execution and new requests first. Invalidate outstanding previews, cancel pending work where possible and check receipts for effects already applied. Fall back to local ordering, then remove optional views. Preserve reviewed decisions, return history and references to actual work. Reversing an applied choice requires a new governed change.
 
 The simplest final test is to remove every new presentation and inference dependency. The project should still explain its goals, retain one coherent frontier and let an authorized contributor continue with the existing tools.
+
+## The project evolution map
+
+**Owner direction · December 19, 2026.** This chapter states the vision the earlier chapters serve. Where it differs from them, this chapter is the current direction.
+
+Lattice should give a project a visual reference of its own evolution. A person opening the map should see what is being built in each part of the product, the ordered steps that move each part forward, what is blocked and why, which implementation choices are still open, what deserves attention first, and what the repository actually shows. The map is a semantic picture of the work, not a drawing of a dependency list.
+
+> Working on the transport bar means finishing a sequence of steps before the next piece of UI can start. Some of those steps can be blocked. The arrangement view is a different branch of the same front end, with its own sequence. The map should make that architecture visible at a glance, together with the priorities, the open choices and the real repository status.
+
+### What the map conveys
+
+| Question | Answered by |
+|---|---|
+| What parts of the product exist and how do they relate? | Branches: a tree of product areas growing from the project's trunk |
+| What must happen, in order, to move a part forward? | Stops along each branch, in step order |
+| What is in my way? | Blockers on the stops they block, each with a reason and who or what clears it |
+| What depends on work in another part? | Thin prerequisite links that end at a labelled interchange |
+| Which implementation choices are still open, and which were taken? | Variant spurs at the step where the choice is made |
+| What should I do first? | Priority derived from blockers, unlocks and owner decisions (chapter 04) |
+| Does the repository agree with the plan? | Repository intelligence: commits, branches, pull requests, checks and issues attached to the stops they concern |
+| How did we get here? | Settled stops and adopted variants stay on the map as the project's history |
+
+The map serves the return visit of chapter 01. Its first screen still answers "Where was I?" and "What can proceed?", now located on a specific branch and step.
+
+### Drawing the work
+
+The visual language is a printed transit map. Lines hold to eight directions, corners are rounded, stops are ink-ringed and words are set beside the line.
+
+| Element | Meaning | Behavior |
+|---|---|---|
+| Trunk | The project's foundation, drawn from the inception at the bottom | Everything else branches from it |
+| Branch | One product area, such as Front-end UI, or a sub-area such as Transport bar | Follow, isolate or fold the branch |
+| Route bullet | The branch name, set on its track | Identify the branch at every scale |
+| Fork | Where a sub-area starts, on the step that opens it | A 45-degree split off the parent line |
+| Stop | One step of the branch | Open its purpose, state, evidence and next action |
+| Link and interchange | A prerequisite from another branch | Trace why this step waits on that one |
+| Blocker | A recorded reason a step cannot proceed | Stop bar, reason and the person or event that clears it |
+| Variant spur | An implementation choice at a step | Dashed while open, joins the line when adopted, fades when abandoned |
+| Decision ring | An answer the owner must give | Compare options and their consequences |
+| Repository marks | Commit evidence, unmerged work, pull requests, checks, issues | Inspect the source, its revision and its freshness |
+
+Branches read upward. A step's prerequisites are always below it, so a blocker arrives from below and the frontier is near the top of its line. Track length never means time.
+
+### Colour
+
+Colour carries meaning on both stops and tracks. A track segment takes the meaning of the work it leads into: settled work, the active step, planned work, or a step that needs a decision or is blocked. Branch identity comes from position, the route bullet and the shape of the tree, never from a per-branch hue.
+
+The palette is the SEPTA Metro family at its printed tones on a warm grey field. Meanings the transit map has no colour for are extrapolated from its own neutrals. Black ink outlines and thick strokes carry legibility where a bright tone is close to the field.
+
+| Role | Colour | Family source |
+|---|---|---|
+| Field | `#C9C8C0` | Owner choice |
+| Ink and text | `#181818` | Map lettering |
+| Neutral route | `#3C6084` | Regional rail slate |
+| Planned / uncommitted | `#787878` | Map mid grey (extrapolated) |
+| Active | `#306CB4` | L line blue |
+| Settled or done | `#609C3C` | T line green |
+| Needs a decision | `#F0D800` | G line yellow |
+| Blocked | `#C0183C` | PATCO red |
+| Review | `#603090` | M line purple |
+| Focus and selection | `#D86024` | B line orange |
+
+The meanings stay fixed across projects. These values replace the charcoal samples in chapter 06 for the transit rendering. The rule from chapter 06 still applies: the stop centre shows stored state, a ring shows attention, an outline shows focus, and every colour has a non-colour cue (hollow, dot, check, stop bar, ring).
+
+### How the branches are laid out
+
+The layout is trunk-and-branch, built the way a git history graph assigns lanes:
+
+1. **The area tree decides the lanes.** The trunk takes a lane. Each branch takes the free lane nearest its parent, right before left, for the rows it spans. A lane is reused once the branch that held it has ended, which keeps the map compact.
+2. **Steps run up their line in order.** Height comes from the prerequisite chain, so every prerequisite sits below its dependent.
+3. **A sub-branch forks off the step that opens it** with a 45-degree piece.
+4. **Links between branches are thin lines, never tracks.** Each long link gets its own offset channel, so a link never hides behind a line.
+5. **Variants are short spurs** beside the step where the choice is made, so alternatives sit next to each other for comparison.
+6. **Sibling order follows the links.** A branch sits on the side nearest the branches it shares links with, which keeps crossings low. This is a tie-breaker inside the tree, never a replacement for it.
+7. **Stability comes first.** A branch keeps its lane once placed. Adding a branch or a step never reshuffles existing work (chapter 06, "How the tree adjusts itself").
+
+Placement, octilinear routing, fillets and the clearance audit already exist in the Chain engine (branch `lattice-chain`, `chain/core/src/layout.rs`). Stops and labels never overlap and no track passes through an unrelated stop. The lane allocator, link channels and variant spurs are the new pieces.
+
+### What Lattice needs to record
+
+Today `lattice/map.json` holds capabilities with an outcome, a pillar, prerequisites and one of three states. The active frontier adds done predicates for one capability at a time. That is enough for a dependency drawing and not enough for this map. The map needs four more kinds of fact, each owned by the project, not by a view file:
+
+| Fact | Purpose | Illustrative shape |
+|---|---|---|
+| Area | A product area in a tree | `{ "id": "ui.transport", "name": "Transport bar", "parent": "ui", "opens_at": "CAP-3" }` |
+| Step | An ordered unit of work on an area's line | `{ "id": "transport.loop", "area": "ui.transport", "after": "transport.play", "capability": "CAP-9", "state": "uncommitted" }` |
+| Blocker | Why a step cannot proceed and what clears it | `{ "step": "transport.tempo", "reason": "No capability crystallized yet", "cleared_by": "owner" }` |
+| Variant | An implementation choice at a step | `{ "at": "arrange.render", "options": ["all at once", "per clip in mixer"], "chosen": "all at once", "status": "open" }` |
+
+These shapes are illustrations for discussion, not adopted schemas. [Chapter 11](11-semantic-layer.md) describes how most of these facts are derived from git and GitHub, and how the AI captures the rest as it works. Adding them means extending Lattice's governed files, which needs an owner decision and the existing reconciliation process. Three constraints from chapter 02 still hold:
+
+- Capability state stays the authority for settlement. A step's state can never settle its capability by itself.
+- Uncommitted capabilities keep only their five fields. Planned steps for future work belong in a separate planning record and are drawn as dashed intent, not as commitments.
+- Decisions, blockers and variants record who chose and when. A preview never changes the record.
+
+### Repository intelligence
+
+GitHub and git status are part of the map's foundation as an optional, read-only layer. The map reads them, attaches each fact to the stop it concerns and shows when it was read. It never writes to the repository or changes project state.
+
+| Signal | Source | Drawn as |
+|---|---|---|
+| Step evidence | Commits whose trailers or message name the capability step, for example `Capability: CAP-5` with `Step: 3`, or `(CAP-5 step 3)` | "Done · commit" on the stop, with hashes and date |
+| Unmerged work | Branch ahead/behind its base | A flag on the branch or project: "integration 12 ahead of main, no pull request" |
+| Pull requests | Open, draft, merged, linked by branch or reference | On the stops they change |
+| Checks | Workflow runs and their conclusions | Review attention when a check fails on a stop's evidence |
+| Issues | Open issues linked to a step or capability | Blockers or review items, with the issue as source |
+| Freshness | Time of the last successful read | Shown beside every repository fact |
+
+**Evidence is not settlement.** When every step of a capability has commit evidence but Lattice still shows it active, the map raises a decision ("All 5 steps have commits · reconcile?") rather than marking it settled. A failing check on settled work raises review without rewriting history (chapter 02, "Settlement and evidence").
+
+**Offline still works.** With no network or credentials, the repository layer reads "unavailable" with its last refresh time, and the map still shows the project's own record. No model is needed for any of this; it is matching, counting and graph traversal.
+
+### Worked example
+
+A synthetic audio editor, for illustration:
+
+```
+ Settle arrangement (needs a decision: all steps have commits)
+   │
+ Split at playhead ●            ⊖ Tempo & metronome (blocked: no capability yet)
+ Edit menu & undo  ●            ┊
+ Drag & copy clips ●            ○ Loop region ◄── needs Draggable playhead
+ Draggable playhead●            ┊
+ Clips at bars     ●──┄┄ ○ variant: render per clip   ● Play · stop · record
+   ARRANGEMENT VIEW ╲              ╱ TRANSPORT BAR
+                     ● Tangible ideas
+                     ● Capture & audition
+                       FRONT-END UI ╲
+                                     ● Native lab ● macOS window ● Native host
+                                       NATIVE APP ╲
+                                                   ● Tonal & percussive
+                                                   ● Phrase intelligence (inception)
+                                                     CORE ENGINE
+```
+
+A returning contributor sees that the arrangement view's steps are all done by evidence and waiting for the owner to reconcile, that the transport bar's next step is ready and its later step is blocked for a stated reason, that an alternative render strategy is still open, and that a large body of commits is not yet on the main branch.
+
+### Status of the prototype
+
+On branch `lattice-chain`, `chain/` contains the shared Rust engine, its WebAssembly bindings and a read-only browser map that reads a real project's Lattice files. A disposable prototype renders the trunk-and-branch layout above, with live repository status, using the same engine. The area, step, blocker and variant records it uses are hand-written samples. Nothing in Lattice records them yet.
+
+### Decisions to make
+
+| Decision | Starting recommendation |
+|---|---|
+| Where do areas, steps, blockers and variants live? | Governed project files beside `map.json`, read by the same reader. Never a view file |
+| How are future steps recorded without breaking the uncommitted-capability rule? | A separate planning record, drawn as dashed intent |
+| How is a commit linked to a step? | A conventional tag in the commit message, with an explicit link record as the fallback |
+| Which repository host first? | GitHub through the local `gh` CLI, read-only, with credentials left in the user's environment |
+| How fresh must repository data be? | Manual refresh first, then event-driven reads for relevant changes (chapter 07) |
+| Who can clear a blocker or choose a variant? | The same decision authority as any other owner question (chapter 07) |
+
+## The semantic layer
+
+**Owner direction · December 19, 2026.** The evolution map of [chapter 10](10-evolution-map.md) is only as good as the data it hooks onto. This chapter defines that data, the semantic layer, and the mechanism by which Lattice asks an AI to add it while the AI builds the project.
+
+**The semantic layer is the set of facts the visuals can hook onto**: which product area a piece of work belongs to, the ordered steps that move it forward, what blocks it, which choices are open, what the repository shows and how the plan compares with reality. A rich picture needs rich facts. The design question is how to get them without making the AI write more.
+
+### The principle: derive, capture, ask
+
+Every fact is obtained in the cheapest way that can be trusted, in this order:
+
+1. **Derive** it from what already exists: Lattice files and their git history, the commit graph, GitHub. Code computes it. No model and no tokens.
+2. **Capture** it as a by-product of something the AI already writes: a commit message, a frontier, a handoff, an `ASSUMED:` line. A few tokens, at a moment the AI is writing anyway.
+3. **Ask** for it only when it is a genuine judgment nobody can compute: which area a new capability belongs to, why something is blocked, which options a choice had.
+
+The AI never maintains a map, a status file or a summary. A person enters a fact once, where it originates (chapter 01, "The maintenance budget"). The reader rebuilds every view from the sources.
+
+### What the AI contributes
+
+Five kinds of judgment, each at a natural moment:
+
+| Judgment | When | Typical size |
+|---|---|---|
+| The product area of a capability | When the capability is crystallized | One line |
+| A short name for the capability | When it is crystallized | Two to four words |
+| Step identities for the done predicates | When the frontier is written | An index per predicate |
+| A blocker: what it blocks, why, what clears it | When the blocker is discovered | One line |
+| A choice: the options and the one taken | When the AI makes an implementation choice | One line, extending `ASSUMED:` |
+
+Everything else in the layer is derived.
+
+### Where each fact comes from
+
+| Fact | Source | Cost |
+|---|---|---|
+| Capabilities, prerequisites, state, frontier, predicates, seams | `lattice/*.json` | Free |
+| Capability state timeline (when each became active, when it settled) | Git history of `lattice/map.json` | Free |
+| Frontier timeline (predicates and seams over time) | Git history of `lattice/frontier.json` | Free |
+| Decision timeline | Git history of `lattice/decisions.json` | Free |
+| Commits: author, dates, parents, files, churn | Git | Free |
+| Conventional type and scopes | Commit subject | By-product |
+| Capability and step references | Commit message (`CAP-5`, `CAP-5 step 3`) or trailer | By-product |
+| Implementation choices | `ASSUMED:` lines, `Variant:` and `Assumed:` trailers | By-product |
+| Local observations | `.lattice/drift.jsonl` | By-product |
+| Branches, ahead/behind, merged and stale branches | Git and GitHub | Free |
+| Pull requests: state, reviews, comments, files, linked issues, checklists | GitHub | Free |
+| Issues: labels, milestones, assignees, blocked label, references | GitHub | Free |
+| Workflows, runs, check runs, statuses | GitHub Actions | Free |
+| Releases, tags, milestones, deployments, environments | GitHub | Free |
+| Discussions, projects, traffic, security alerts, protection rules | GitHub, where the plan and token scopes allow | Free when available |
+| Product-area suggestions | Path clusters × commit scopes × capabilities | Free (derived) |
+| Co-change coupling and hotspots | Commit file lists | Free (derived) |
+| Plan-vs-reality findings | Comparisons of the above | Free (derived) |
+| Area, short name, step ids, blockers, choice options | The AI or the owner | Judgment |
+
+### The capture vocabulary
+
+Lattice reads existing conventions first and adds a small set of standard git trailers. Trailers are `Key: value` lines at the end of a commit message, parsed by `git interpret-trailers`, so no new file format is needed. The names follow the plain style recommended in [research 01](../research/01-github-native-semantics.md) and proposed in [chapter 12](12-github-direction.md).
+
+| Trailer | Meaning | Example |
+|---|---|---|
+| `Capability:` | The capability this commit serves | `Capability: CAP-5` |
+| `Step:` | The step of that capability it advances | `Step: 3` |
+| `Area:` | The product area of a newly crystallized capability | `Area: ui/arrangement` |
+| `Blocked:` | A step cannot proceed, and why | `Blocked: 4 no audio device API on Linux` |
+| `Cleared:` | A blocker no longer applies | `Cleared: 4` |
+| `Variant:` | A choice point: the option taken and the alternatives | `Variant: render=all-at-once; alt=per-clip-in-mixer` |
+| `Assumed:` | An assumption made without owner confirmation | `Assumed: notes crossing the split are cut` |
+| `Decision:` | A reference to the decision this commit applies | `Decision: DEC-008` |
+| `Refs:` | Linked issue or pull request | `Refs: #42` |
+
+```text
+feat(lanes,lab): split the selected clip at the playhead, Cmd+E
+
+Capability: CAP-5
+Step: 5
+Variant: split-notes=cut; alt=keep-whole-in-left
+Assumed: notes crossing the split are cut, both halves keep their content
+```
+
+The reader also accepts the forms projects already use, such as `(CAP-5 step 3)` in the subject and `ASSUMED:` lines in the body, so existing history becomes evidence without rewriting it.
+
+### When Lattice asks
+
+| Moment | The AI adds | Already writing? |
+|---|---|---|
+| Crystallizing a capability | Area, short name, step ids on the predicates | Yes, the frontier |
+| Every commit | `Capability:` and `Step:` | Yes, the commit message |
+| Discovering a blocker | `Blocked:` or `flag --type blocker` | Yes, handoff blockers |
+| Making a choice | `Variant:` and `Assumed:` | Yes, `ASSUMED:` |
+| Reconciling | Nothing new | Unchanged |
+
+#### How the instruction reaches the AI
+
+- **One rule in `AGENTS.md` and the Lattice skill** describing the vocabulary and the moments. This is a locked-file change and needs an owner decision.
+- **`lattice.ts status` prints the current step id** and the trailer to use, so the AI copies it instead of reasoning about it.
+- **A commit-message hook warns, never blocks,** when a commit touches active work without a step trailer. Plain code, no model.
+- **The reader is tolerant.** A missing trailer becomes "unmapped work", a visible gap, never an error.
+
+### What the layer reveals
+
+Deterministic comparisons of plan and reality produce most of the insight. Each finding records its basis and is classified as a fact, a risk, a gap or a hypothesis.
+
+| Finding | Basis | Drawn as |
+|---|---|---|
+| Every step has commit evidence but the capability is still active | Frontier predicates vs step tags | A reconcile decision ring. Never automatic settlement |
+| Work on a branch is not on the base branch and no pull request covers it | Ahead/behind vs open pull requests | A risk flag on the branch |
+| CI is defined but never ran, or is absent | Workflows vs runs | A gap marker on evidence |
+| Commits that name no capability | Commit tags | Unmapped work, grouped by area |
+| Commits that name a capability after it settled | State timeline vs commit dates | Follow-up or rework, for review |
+| Two capabilities change the same product area but neither depends on the other | Co-change vs `depends_on` | A dashed hypothesis link: missing dependency or shared component? |
+| A branch is fully merged but still exists | Ahead/behind | Housekeeping hint |
+| Area suggestions for unassigned capabilities | Paths × scopes × capabilities | A proposed grouping for the AI or owner to confirm |
+
+### How it is conveyed visually
+
+1. **Only spatial and relational facts become shapes.** Structure, position, progress, blockage, choice and plan-versus-reality drift. Reasons, text and history open on demand.
+2. **Exceptions are loud, the rest is quiet.** A healthy branch reads calm. Decisions, blockers, risks and gaps carry colour and markers.
+3. **Facts and hypotheses look different.** A derived fact is solid. A hypothesis, such as a possible missing dependency, is dashed and phrased as a question.
+4. **Every mark cites its basis and freshness.** Selecting it shows the source, the revision and when it was read.
+5. **Detail follows the readable scale.** The network view shows branches and exceptions. The station view shows the reason. The work detail shows commits, pull requests and checks.
+
+### Does the AI spend more tokens?
+
+Writing costs a little more: roughly ten to twenty tokens per commit for a trailer and a few dozen when crystallizing a capability.
+
+Reading costs much less, and reading dominates. A cold start today reads the governance files and often reconstructs status from history and prose. The same layer that feeds the map can generate a compact working brief: the active step, open blockers and choices, relevant findings and repository state. In the prototype the brief was a few hundred bytes, against roughly twenty-five kilobytes of cold-start files. The brief does not replace the rules an agent must read. It replaces reconstructing where the project stands. Handoffs also shrink, because done, next, blockers and dead ends already exist as tagged facts.
+
+The net effect should be fewer tokens and less rediscovery. Chapter 09's "net context savings" metric measures it; the claim needs that measurement before it is relied on.
+
+The layer would cost more if the AI were asked to maintain a map file, write summaries or describe status in prose. The design excludes all three.
+
+### Prototype results
+
+A disposable extractor read two repositories without writing to either: a private project with 132 commits, and the public Lattice template with 40 commits and 16 pull requests. It mined every source listed above that the token scopes allowed.
+
+- In the private project, 77 percent of commits already named a capability and 95 percent used conventional types and scopes. Eighteen commits named a specific step. The semantic layer was mostly present already, unstructured.
+- It reconstructed each capability's state timeline from the history of `map.json`, attached step evidence to the active capability and suggested product areas from paths and scopes.
+- It found, with no model: a capability ready to reconcile, a long-running branch with no pull request, a CI workflow that never ran, roughly a quarter of commits unmapped, follow-up commits on settled capabilities, three possible missing dependencies, and fully merged branches left behind.
+- Some sources were unavailable: branch protection and rulesets on a free private plan, security alerts without extra scopes, and projects without the `read:project` scope. The layer records these as unavailable with the reason, never as empty.
+
+### Boundaries
+
+- The layer is read-only. It never writes to the repository, GitHub or Lattice files.
+- Private repository data stays on the machine that read it unless the owner shares it.
+- Evidence never changes state. A hypothesis never becomes a fact without an authorized change.
+- Everything works with AI disabled. Models may later help with ambiguous matching (chapter 05), never with facts code can establish.
+
+### Decisions to make
+
+| Decision | Starting recommendation |
+|---|---|
+| Trailer vocabulary | The trailers above, plus the existing `CAP-n step k` subject form (chapter 12) |
+| Where area, name and step ids are stored | Governed project files beside `map.json` (chapter 10) |
+| Hook behaviour | Warn, never block |
+| Which GitHub scopes to request | `repo` and `read:org` by default; `read:project` only if projects are used |
+| How often to read GitHub | Manual refresh, then event-driven reads (chapter 07) |
+| How hypotheses are resolved | The owner confirms, dismisses or records a dependency; the dismissal is remembered |
+
+## GitHub as the workspace: research and proposed direction
+
+**Proposal · December 19, 2026, revised the same day.** This chapter brings together the ideas developed in chapters 10 and 11, three research reports and our own measurements, and proposes which direction Lattice should take. [Research 01](../research/01-github-native-semantics.md) asked where Lattice reinvents GitHub. Reports [03a (Gemini)](../research/03a-gemini-github-conveys-the-map.md) and [03b (ChatGPT)](../research/03b-chatgpt-github-usage-project-evolution.md) answered a neutral brief on conveying all 25 map items through GitHub usage. Nothing here changes Lattice's behaviour until the owner decides.
+
+### The question
+
+Lattice keeps project state in versioned files and is growing a visual evolution map that needs a richer semantic layer: product areas, ordered steps, blockers, variants, priorities and repository status. GitHub now models much of that natively. Where are we rebuilding what GitHub already provides, and where should the authority for each kind of fact live?
+
+### What we had proposed
+
+| Idea | Where | In short |
+|---|---|---|
+| The evolution map | Chapter 10 | Branches are product areas, stops are steps, with blockers, variant spurs, decision rings and repository marks; trunk-and-branch layout with git-graph lanes |
+| The semantic layer | Chapter 11 | Derive first, capture as a by-product of what the AI already writes, ask for judgment last; a trailer vocabulary; plan-vs-reality findings |
+| Repository intelligence | Chapters 10, 11 | GitHub status as an optional read-only layer, with freshness and an offline fallback |
+| The repo is the record, GitHub is the workspace | This chapter | State stays in versioned files and is mirrored into GitHub as issues, sub-issues and dependencies; actions taken in GitHub come back as proposals |
+| Course correction | This chapter | Deterministic checks that hand the AI a short, exact correction the moment it steps outside the agreed workflow |
+
+### What we measured
+
+A disposable extractor read two real repositories without writing to either (chapter 11, "Prototype results"). In a private project, 77 percent of commits already named a capability and 95 percent used conventional types and scopes; the semantic layer was largely present, unstructured. With no model, the extractor found a capability ready to reconcile, a long-running branch without a pull request, CI that never ran, unmapped work, follow-up commits on settled capabilities and possible missing dependencies. A generated working brief was about 200 tokens.
+
+### What research 01 adds
+
+The report's main findings, as reported. Our spot checks are listed in the report's header.
+
+1. **GitHub now models the work graph natively.** Sub-issues for hierarchy, `blocked by` / `blocking` dependencies, `relates to` links, Projects v2 fields and roadmap views, milestones, and check runs bound to commits. We confirmed the sub-issue and dependency endpoints respond on this project's repositories.
+2. **It still handles normative truth poorly.** Axioms, decisions, contracts, seams and the single-active-frontier rule must travel with branches and work offline. GitHub issues are global and unversioned.
+3. **Plan gates matter.** On free private repositories, rulesets, branch protection and `CODEOWNERS` are unavailable, so a check can turn red but cannot block a merge. We confirmed the 403 on a free private repository. Its claim that issue types and fields need an organization is wrong as of November 2026 (see below).
+4. **Agents should read GitHub through `gh` with projected fields, not the default MCP server.** The report cites benchmarks of roughly 1,000 tokens for a scoped `gh` query against 15,000–60,000 for the default MCP tool set. A single low-token "prime" command is recommended, which matches our ~200-token brief.
+5. **Short instruction files work better.** Keep `AGENTS.md` under about 150 lines, move procedures into on-demand skills and must-hold rules into executable checks. Lattice's `AGENTS.md` is 69 lines.
+6. **Conventional Commits plus standard trailers** are the zero-API, portable semantic layer. Hooks and CI are needed because models omit custom trailers unless checked.
+7. **Patterns worth trying:** stacked pull requests for ordered steps, agentic workflows whose AI runs read-only and whose writes are applied by a separate validated job ("safe outputs"), check-run buttons as an owner approval gate, custom git refs for telemetry, immutable releases as settlement checkpoints, and shipping Lattice as a Spec Kit extension.
+8. **Things to avoid:** handoffs, drift logs or the component registry in issues, and giving agents write tokens for issues, projects or checks.
+
+### Where the research and our proposals agree
+
+- Conventional Commits and git trailers are the semantic backbone; enforcement comes from hooks and CI, not prose.
+- Normative truth (axioms, decisions, contracts, seams, rules) stays in versioned files.
+- The map is a derived, read-only projection built from local git, the project files and one projected GitHub query.
+- Agents never receive GitHub write tokens; deterministic jobs perform every GitHub write.
+- A compact brief replaces reconstructing status; instruction files stay short.
+- Free private repositories can detect and warn but not hard-block, which fits "warn, never block" course correction.
+
+### Where they differ
+
+| Topic | Our earlier proposal | Research 01 | Proposed resolution |
+|---|---|---|---|
+| Authority for the work graph (capabilities, steps, blockers, state) | Versioned files, mirrored one way into GitHub | GitHub issues, sub-issues, dependencies and Projects become the authority ("split authority") | Phase it. See the direction below |
+| Trailer names | `Lattice-Step: CAP-5.3`, `Lattice-Area:` … | `Capability: CAP-12`, `Step: 3`, `Variant:`, `Assumed:`, `Decision:`, `Refs:` | Adopt the research's plain names; they are more conventional and readable. Chapter 11 is updated |
+| Decisions | `decisions.json` | ADRs in Markdown (MADR), with Discussions for debate | Trial ADRs for human-readable decisions while keeping the compiled rules file the machine authority |
+| Done predicates | In `frontier.json` | Checkboxes on the capability issue plus checks | Keep predicates in the versioned frontier; mirror them as a checklist and sub-issues |
+
+### What reports 03a and 03b add
+
+Both answered the same neutral brief. 03b states it checked official documentation the same day with about 206 sources; 03a states it was written without live web access. Where they disagree, our own checks side with 03b.
+
+**Corrections to earlier claims (checked against this project's repositories):**
+
+| Earlier claim | Correction | Basis |
+|---|---|---|
+| Issue types and issue fields are organization-only (01, 03a) | Available on personal accounts since November 2026 | 03b; our GraphQL check shows `issueTypes` and `issueFields` on a personal repository, with Task, Bug and Feature enabled |
+| Draft pull requests need Pro on free private repositories (03a) | Free on private repositories since May 2025, per 03b | Not yet checked by us |
+| Issue forms are generally available (01, 03a) | Still public preview per current documentation, per 03b | Not yet checked by us |
+| — | A branch named `area/ui` blocks creating `area/ui/transport` | Reproduced locally; branch-name taxonomies must use leaf names or separate namespaces |
+
+**Where all three reports agree:**
+
+- GitHub's issues, sub-issues, dependencies, `relates to`, milestones and Projects can express most planning relationships; pull requests, commits and checks express operational evidence.
+- Operational facts (status, history, evidence, readiness, leverage, age, drift, freshness) should be derived by code, not written by agents. 03a counts 12 of the 25 items as fully derivable; 03b lists which items are irreducible judgment: taxonomy, workflow order, blockers, priorities, future scope, alternatives, the active frontier, parked intention, next actor, release intent, settlement and assumptions.
+- One authoritative source per field, a read-only compiled projection, and no bidirectional sync of the same field.
+- Inline correction on a free private repository comes from agent hooks, git hooks and a wrapper command before an action, with CI reporting after; server-side enforcement needs a paid plan or a public repository.
+- Agents keep ordinary commit and pull request access only.
+- Preview features (stacked pull requests, issue-linked branches, repository status boards) stay optional.
+
+**What is new:**
+
+- **Evidence is not settlement** (03b, matching chapter 11). Merged, closed or green is evidence; owner acceptance is a separate, explicit claim.
+- **Typed edges** (03b): keep `contains` (product breakdown), `requires` (prerequisite), `evidence_for` (commit, pull request, check), `alternative_to`, `supersedes` and `related_to` distinct, and never infer containment from timing.
+- **A fact envelope** (03b): every fact carries its subject, source, observation time, source revision and certainty (established, inferred, unknown), with stale and conflicting as separate flags. This is item 25 made concrete.
+- **Write metadata only where it is not derivable** (03b). If a pull request already links issue #123, a per-commit trailer repeating it is redundant cost. Its local experiment measured 79 percent fewer authored characters for trailers and 94 percent for a bare issue reference compared with status prose; characters, not model tokens.
+- **Variants as competing pull requests** against the same issue (03a, 03b): merged is chosen, closed-unmerged is abandoned, open is under consideration, with an explicit decision record because closure alone does not say why.
+- **Who acts next** derived from review requests, open decisions and failing checks, with an explicit override (03a).
+- **Squash-merge can drop commit trailers from `main`** (03a, 03b). Any trailer-based design must preserve them through the chosen merge method or read them from the merged pull request.
+- **IssueOps** (03b): typed slash commands in issue comments, such as `/park`, as an owner action channel, with actor validation and replay protection.
+- **Six architectures** (03b): GitHub-native authority, Git-first event sourcing, versioned plan with GitHub observations, federated per-claim authority, GitHub-first with a versioned cache, and files-first with a GitHub mirror. Our earlier "phase 1" is the last of these.
+- **A qualification plan** (03b): a disposable free private repository with two product areas, twelve steps, a cross-area prerequisite, a blocker, competing variants, a decision, parked work and an assumption, represented under each candidate architecture against the same ground truth, then failure injection (squash, deleted branch, cycle, stale check, offline).
+
+**Where the reports depart from the owner's direction:** both default to colouring lines by product area. The owner's decision stands: colour carries meaning on tracks and stops; branch identity comes from position, route bullets and the tree's shape (chapter 10).
+
+### Proposed direction
+
+**One authority per kind of fact, one compiled view of all of them.** Never let two places edit the same field.
+
+1. **Normative truth stays in versioned files.** Axioms, rules (locked paths, one active capability, trailer rules), decisions, component contracts and the active frontier's seams and predicates. They change through pull requests and travel with branches.
+2. **The semantic layer is captured where it originates, and only when not derivable.** Conventional Commits, a stable link from each pull request to its work item, and trailers only for facts nothing else carries (a new assumption, a variant, a step when the link does not imply it). The trailer vocabulary in chapter 11 is the menu, not a per-commit obligation. Trailers must survive the chosen merge method.
+3. **The work graph's authority is decided by experiment, not assumed.** With issue types and fields now available on personal accounts, GitHub-native planning is stronger than research 01 suggested. Run the qualification plan from 03b on a disposable free private repository, comparing three candidates against the same ground truth: issue-native authority, versioned files with GitHub as observation, and a federated per-claim split. Measure coverage of the 25 items, authored text and model tokens, API calls, unknowns, recovery from squash, deleted branches and offline, and owner interventions. Until then, the existing Lattice files remain the authority and nothing is mirrored. Whichever wins, the reader talks to a generic work-item interface so the map does not change.
+4. **Repository intelligence is read-only and projected.** The map and the working brief read local git first and make a few bounded GraphQL queries for pull requests, checks, issues and dependencies. Every fact carries the 03b fact envelope: source, time, revision and certainty. Offline it reads "unavailable". Edges are typed (`contains`, `requires`, `evidence_for`, `alternative_to`, `supersedes`, `related_to`), and evidence is never shown as settlement.
+5. **Agents get a brief, not raw GitHub.** A single command emits a few hundred tokens: active step, open blockers and choices, findings, repository state. Agents use `gh` with selected fields when they need more, never the default MCP tool set.
+6. **Course correction closes the loop.** One versioned rules file feeds the agent hook, the git hook, `lattice.ts status` and the guard workflow. Every warning carries its fix. Hints and warnings for missing semantics; blocks only for governance; repeated misses become findings on the map, not nagging.
+7. **Governed actions run through deterministic jobs.** Owner approvals use pull request review, and later check-run buttons or a safe-outputs workflow. Agents never hold write tokens for issues, projects or checks.
+8. **The map is published as a static build** from `main`, locally for private projects and on GitHub Pages where the plan allows.
+
+#### Adopt, trial, avoid
+
+| Adopt now | Trial | Avoid |
+|---|---|---|
+| Conventional Commits and the trailer vocabulary | Stacked pull requests for ordered steps (preview) | Handoffs, drift logs or the registry in issues or discussions |
+| Hooks and a guard workflow that warn | Agentic workflows with safe outputs for governed writes (preview) | Agent write tokens for issues, projects or checks |
+| Typed edges and the fact envelope in the reader | Issue-native, file-based and federated work-graph authority, side by side (qualification plan) | The default GitHub MCP tool set as an agent's way of reading status |
+| A compact brief command | ADRs for human-readable decisions | Bidirectional sync of the same field |
+| Short `AGENTS.md`, procedures in skills | Custom refs for telemetry; git notes for late tags | Hard dependence on paid-plan or organization-only features |
+| Read-only projected GitHub queries for the map | Shipping Lattice as a Spec Kit extension | Trailers that repeat what a pull request link already says |
+| Evidence and settlement as separate claims | Check-run buttons via a small GitHub App; IssueOps commands | Branch-name taxonomies with nested prefixes (`area/ui` vs `area/ui/transport`) |
+| | Competing pull requests as implementation variants | Colouring lines by product area (owner decision) |
+
+### What this means for a personal account on a free plan
+
+The project's repositories live under a personal account, with private repositories on the free plan. What works there: issues, issue types and fields, sub-issues, dependencies, `relates to` links, labels, milestones, issue forms (preview), pull requests and templates, Actions checks that report but cannot block, Projects (with the `read:project` scope), releases, trailers, notes and custom refs. What does not: rulesets, branch protection and `CODEOWNERS` enforcement on private repositories, required reviewers, repository custom properties, and GitHub Pages from a private repository. The direction above is designed to work entirely within the first list. Issue types and issue fields are available on personal accounts since November 2026 (confirmed on this project's repository), so no organization is needed for typed work items. Draft pull requests on free private repositories need a quick check.
+
+### Decisions for the owner
+
+| Decision | Recommendation |
+|---|---|
+| Trailer vocabulary | Adopt `Capability:`, `Step:`, `Area:`, `Blocked:`, `Cleared:`, `Variant:`, `Assumed:`, `Decision:`, `Refs:` as a menu, written only when not derivable |
+| Work-graph authority | Decide by the qualification experiment (issue-native vs files vs federated); keep current files until then |
+| Decisions format | Trial ADRs alongside the compiled rules |
+| Agent access to GitHub | `gh` with projected fields and the brief command; no default MCP tool set |
+| Organization account | Not needed; typed issue fields work on personal accounts |
+| Course-correction severity | Warn for semantics, block only for governance |
+| Settlement | Owner acceptance is an explicit claim, never inferred from merge, closure or green checks |
+| Merge method | Choose one that preserves trailers, or read them from the merged pull request |
+| Next step | Run the qualification plan on a disposable free private repository |
 
 ## Example records
 

@@ -28,6 +28,12 @@ bun run scripts/lattice.ts resolve evolution/README.md
 
 Read the reported diagnostics. In particular, [status](https://github.com/NESDUB/lattice/blob/4369aad3ae3e7dccd518b374713d242ecdf106da/scripts/lattice.ts#L1876-L1893) can return zero while its output contains issues. A repository-only client can read the four cold-start files identified in the agent contract and compare handoff bindings through Git. Indicate which checks were unavailable. Never claim a local working tree is clean based on the remote branch alone.
 
+## What the repository does not know yet
+
+The map in [chapter 10](10-evolution-map.md) needs facts no baseline file records: a tree of product areas, ordered steps on each area, recorded blockers and implementation variants. `map.json` holds capabilities and prerequisites only, and done predicates exist for the active frontier alone. Extending Lattice to record these facts is a governed change that needs an owner decision. Until then the map can show capabilities and prerequisites, and anything else is a labelled sample.
+
+Git and GitHub already know a great deal: which commits name a capability step, which branches are ahead of their base, which pull requests, checks and issues exist. Chapter 10 reads them as an optional, read-only layer.
+
 ## Proposed flow of information
 
 ```mermaid

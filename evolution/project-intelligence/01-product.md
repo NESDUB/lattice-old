@@ -13,11 +13,15 @@ A customer can pick a sign, customize it and see a price. The product page looks
 
 This is an illustrative return visit. Every sentence can come from saved facts, a graph query and a short template. Even if every model is offline, the owner should still get this answer when those facts are available. When only a narrative survived, say which files are missing.
 
+## The map is the project's evolution
+
+The return visit happens on a map of the product itself. Each branch is a part of the product, each stop is a step that moves it forward, and blockers, open choices and repository status sit on the stops they concern. The answers above are located on that map: "Where was I?" points at a step on a branch, not at an abstract capability. [Chapter 10](10-evolution-map.md) describes the map and the records it needs.
+
 ## What belongs in Lattice
 
 Lattice already carries project intent, constraints, dependencies and the active work boundary. A separate tracker would make someone keep two copies of those facts current. Give the existing project a read-only interpretation first, then expose the same interpretation to a command line, a continuous map, a decision view and an agent.
 
-A **capability** is an observable outcome. A **station** is its position on the map. A **route** groups related outcomes. A **frontier** is the one capability currently opened for detailed work. A **checkpoint** would preserve the context of an interruption. A **projection** is a view that can be rebuilt from its sources.
+A **capability** is an observable outcome. A **station** (or stop) is a position on the map: a capability or one of its steps. A **branch** (route) is a product area, part of a tree that grows from the project's trunk. A **frontier** is the one capability currently opened for detailed work. A **checkpoint** would preserve the context of an interruption. A **projection** is a view that can be rebuilt from its sources.
 
 | A person asks | What the system should show | What the system needs |
 |---|---|---|
