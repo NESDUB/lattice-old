@@ -5,7 +5,7 @@
 # Two modes:
 #
 #   NEW REPO (default when a <repo-name> is given):
-#     Creates a new GitHub repository from the public NESDUB/lattice template,
+#     Creates a new GitHub repository from the public NESDUB/lattice-old template,
 #     stamps project metadata, compiles rules, pushes to main, and optionally
 #     applies the main Branch Ruleset on public repos. Requires: gh, bun, git.
 #
@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-TEMPLATE="NESDUB/lattice"
+TEMPLATE="NESDUB/lattice-old"
 VISIBILITY="--private"
 IS_PUBLIC=false
 REPO_NAME=""
@@ -58,10 +58,10 @@ print_usage() {
   cat <<'EOF'
 Usage:
   # New repo from the template:
-  curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice/main/init.sh | bash -s -- <repo-name> [options]
+  curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice-old/main/init.sh | bash -s -- <repo-name> [options]
 
   # Adopt Lattice into your current repo (run from inside it):
-  curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice/main/init.sh | bash -s -- --adopt [options]
+  curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice-old/main/init.sh | bash -s -- --adopt [options]
 
 Options:
   --adopt               Adopt Lattice in-place into the current git repo
@@ -71,7 +71,7 @@ Options:
   --name "<Name>"       Display name for AGENTS.md & axioms.json (default: derived)
   --owner <handle>      GitHub username/org (default: auto-detected)
   --layers <a,b,c>      Acyclic layer order (default: schema,core,actions,ui)
-  --template <org/repo> Source template repository (default: NESDUB/lattice)
+  --template <org/repo> Source template repository (default: NESDUB/lattice-old)
   -h, --help            Show this help
 EOF
 }

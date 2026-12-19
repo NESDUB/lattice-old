@@ -67,14 +67,14 @@ The same composition commands run via `node scripts/composition/cli.mjs` without
 
 ### Create a New Project (1 Command)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice/main/init.sh | bash -s -- my-new-project
+curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice-old/main/init.sh | bash -s -- my-new-project
 ```
 Add `--public` to also apply the `main` Branch Ruleset, or customize with `--name` and `--layers`.
 
 ### Adopt Into an Existing Project (1 Command)
 Run from inside your existing Git repository (needs only `git`, `bun`, `curl` — never touches your `src/`, `tests/`, `README.md`, or `package.json`):
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice/main/init.sh | bash -s -- --adopt
+curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice-old/main/init.sh | bash -s -- --adopt
 ```
 
 ## Everyday Commands Cheat Sheet

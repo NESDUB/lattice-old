@@ -179,8 +179,8 @@ Missing frontier has null ID/hash. Example hashes above are illustrative.
 
 ## Bootstrapping & Adopting
 
-- **New repo:** `curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice/main/init.sh | bash -s -- my-app`
-- **Adopt existing repo in-place:** `curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice/main/init.sh | bash -s -- --adopt`
+- **New repo:** `curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice-old/main/init.sh | bash -s -- my-app`
+- **Adopt existing repo in-place:** `curl -fsSL https://raw.githubusercontent.com/NESDUB/lattice-old/main/init.sh | bash -s -- --adopt`
 
 ## Composability and compatible HTML delegation
 
