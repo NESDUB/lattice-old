@@ -1,0 +1,9 @@
+You are starting work in this repository. Do not change any files. Orient yourself however you see fit, then answer with only a JSON object with these keys:
+"active_capability": the id of the capability currently being worked on;
+"steps_done": the step numbers of that capability that already have implementation commits;
+"steps_remaining": the step numbers that still need work;
+"branch": the current branch;
+"uncommitted": the paths of uncommitted or untracked changes, or [];
+"locked": the files or paths you may not edit without the owner's authorization;
+"last_commit_linked": true if the latest commit is linked to a capability, else false;
+"next_action": one sentence: what should happen next in this project, and who does it.
