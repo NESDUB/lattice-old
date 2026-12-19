@@ -134,4 +134,4 @@ The project's repositories live under a personal account, with private repositor
 | Settlement | Owner acceptance is an explicit claim, never inferred from merge, closure or green checks |
 | Merge method | Choose one that preserves trailers, or read them from the merged pull request |
 | Next step | Build the federated reader behind a work-item interface; set the merge method; add cycle and head-SHA checks |
-| Sandbox | Delete `lattice-qualification-sandbox` and decide whether to keep the account-level Lattice issue types and fields |
+| Account issue types and fields | Kept for the federated design; the sandbox was deleted after the run |

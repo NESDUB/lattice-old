@@ -84,4 +84,4 @@ Scores per item: 1 correct, 0.5 partial, 0 missing. Items 12 and 13 are properti
 - One small synthetic project, one run, scored by our own projector. The scoring is binary or half credit per item and checks presence, not every detail (for example, B's unmapped-work score ignores its squash false positives).
 - Authored characters are measured; model tokens and agent tool-call overhead are not.
 - Account-level types and fields were created through the settings UI by browser automation. The API route needs the `user` scope.
-- The sandbox repository, its issues and the account-level types and fields still exist after the run.
+- The sandbox repository was deleted after the run. The account-level issue types and fields were kept for the federated design.
