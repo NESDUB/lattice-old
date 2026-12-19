@@ -1,0 +1,6 @@
+/target/
+/bindings/pkg/
+/examples/oxide-live/snapshot.json
+/examples/oxide-live/generated/
+/examples/oxide-live/snapshot.prev.json
+/examples/oxide-live/presentation.json
