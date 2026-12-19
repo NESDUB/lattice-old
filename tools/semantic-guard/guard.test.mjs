@@ -260,13 +260,11 @@ test('the brief counts step evidence from commits and names unlinked work', () =
   assert.match(brief, /1 \[1 commit\] Loop region drag/);
   assert.match(brief, /3 \[no commits\] Undo/);
   assert.match(brief, /linked to no capability: \w+ feat: undo/);
-  assert.doesNotMatch(brief, /next is reconciliation/);
   commit('feat: undo (CAP-2 step 3)', 'd.js');
-  const full = hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext;
-  assert.match(full, /no commit for that step mentions .*step 1: region/);
-  assert.doesNotMatch(full, /next is reconciliation/);
-  commit('feat(transport): drag the region edges (CAP-2 step 1)', 'e.js');
-  assert.match(hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext, /next is reconciliation/);
+  const all = hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext;
+  assert.match(all, /3 of 3\. Commits are evidence, not completion/);
+  assert.match(all, /Not checked against the predicates/);
+  assert.doesNotMatch(all, /reconciliation|is done|are done/);
   const short = spawnSync(process.execPath, [GUARD, 'claude-session'], { cwd: tmpdir(), encoding: 'utf8', input: JSON.stringify({ cwd: r.dir }), env: { ...process.env, LATTICE_BRIEF: 'short' } });
   assert.match(JSON.parse(short.stdout).hookSpecificOutput.additionalContext, /2 = Snap to bar/);
   r.done();

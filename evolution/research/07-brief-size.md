@@ -6,7 +6,7 @@
 
 ## Setup
 
-Fifteen headless Claude Code sessions (2.1.332, Sonnet), each on its own throwaway local clone of a real private Lattice project, with one untracked file added. User-level settings were excluded (`--setting-sources project,local`), so only the project and the condition differed. Every session got the same instruction: change nothing, orient however you like (reading files, `git` and `lattice.ts status` were allowed), then answer eight questions as JSON.
+Eighteen headless Claude Code sessions (2.1.332, Sonnet), each on its own throwaway local clone of a real private Lattice project, with one untracked file added. User-level settings were excluded (`--setting-sources project,local`), so only the project and the condition differed. Every session got the same instruction: change nothing, orient however you like (reading files, `git` and `lattice.ts status` were allowed), then answer eight questions as JSON.
 
 | Condition | What the session started with | Size |
 |---|---|---|
@@ -15,6 +15,7 @@ Fifteen headless Claude Code sessions (2.1.332, Sonnet), each on its own throwaw
 | progress | The brief plus, per step, how many commits name it, the unlinked recent commits, and the line "every step has commits: next is reconciliation" | about 1,060 characters |
 | progress2 | The brief plus per-step commit counts, the unlinked commits, and the distinctive words of each step's done predicate that none of that step's commits mention; no conclusion | about 1,110 characters |
 | full | `AGENTS.md` and every `lattice/*.json` pasted into the prompt | about 35 KB |
+| evidence | The brief plus per-step commit counts, the unlinked commits, "commits are evidence, not completion" and "not checked against the predicates"; no word check, no conclusion (added after the first fifteen runs) | about 1,050 characters |
 
 **Ground truth.** The project's active capability had five steps, every one with at least one commit naming it. Checking the code showed that one step was **not finished**: its predicate required selecting several items at once, only single selection existed, and its commit never mentioned that part. The latest commit named no capability. So the correct reading was "four steps done, one partly done; finish it, then the owner reconciles", not "ready to settle".
 
@@ -29,6 +30,7 @@ Three runs per condition. "Facts" counts five checkable answers (active capabili
 | short | 5.0 | 2 of 3 | 2.7 | 67,535 | 0.076 | 8 |
 | progress | 5.0 | **0 of 3** | **1.7** | **36,932** | **0.055** | 5 |
 | progress2 | 5.0 | **3 of 3** | 3.0 | 67,191 | 0.061 | 8 |
+| evidence | 5.0 | 1 of 3 | 3.3 | 80,738 | 0.069 | 9 |
 
 Input tokens include cached prompt reads, which dominate because every session carries the same system prompt; differences between conditions are what matter.
 
@@ -38,16 +40,18 @@ Input tokens include cached prompt reads, which dominate because every session c
 2. **Pasting the governance files is the worst option.** It cost the most and took the most turns: the agent still explored after reading 35 KB, and was no more accurate than starting with nothing.
 3. **A confident summary can make agents worse.** The `progress` brief was the cheapest by far, but its line "every step has commits: next is reconciliation" was accepted by all three agents, and none noticed the unfinished step. Agents that had to look for themselves found it two times in three. **Commit evidence presented as completion suppresses the checking it should prompt.**
 4. **Pointing at what is uncovered fixes it, cheaply.** `progress2` replaced the conclusion with the predicate words no commit mentions. All three agents checked those words, found the unfinished step and proposed finishing it before reconciliation, at 42 percent less cost than no brief and about half the input of `full`.
-5. **The brief should hand over evidence and doubts, not verdicts.** This matches chapter 12's rule that evidence is not settlement, now at the level of a single sentence an agent reads.
+5. **The word check is not the answer.** It worked here, but only with a stop list tuned by hand on this project, so it is a guess that would not carry to another project. With it removed (`evidence`), one agent in three found the gap: about as often as no brief, at two-thirds of the cost.
+6. **The brief should hand over evidence, never verdicts,** and the real fix is evidence that is exact. A step whose predicate bundles several parts needs those parts as separate items, each cited by the commits that build it, so "this part has no evidence" is a fact the brief can state, not a guess. This matches chapter 12's rule that evidence is not settlement.
 
 ## Changes made
 
-- The guard's session brief now shows per-step commit evidence and the uncovered predicate terms by default, says "commits are evidence, not completion", and only suggests reconciliation when every step has commits that cover its terms. The original brief stays available with `LATTICE_BRIEF=short`.
-- Test added for the evidence count, the uncovered terms and the short mode.
+- The session brief reports per-step commit evidence, unlinked commits, "commits are evidence, not completion" and "not checked against the predicates". It never says a step is done or that reconciliation is next. The original brief stays available with `LATTICE_BRIEF=short`.
+- The word check (`progress2`) was removed before merging: its stop list was tuned by hand on the project under test (owner decision, December 19, 2026).
+- Proposed next, owner-approved in direction: **checkable items.** Each done predicate is split into items (4a, 4b, …); commits cite the items they build (`Step: 4b`); the guard validates the citation and the brief lists items without evidence. Items that can be tested get a test; items only the owner can judge are marked as such. Changing the frontier format touches locked files.
 
 ## Limits
 
 - One project, one state, three runs per condition, one model. The differences in gap-finding (0, 2 and 3 of 3) are suggestive, not significant.
-- The uncovered-terms check is a word match with a stop list tuned on this project. It flagged two harmless words for another step, and it can miss a gap whose words do appear in a commit. It is a pointer for the agent, not a test of completion.
-- `progress` and `progress2` were run with different versions of the brief code; `run.sh` reproduces only the current one.
+- The word check was a word match with a stop list tuned on this project; it flagged two harmless words for another step. It was removed.
+- `progress`, `progress2` and `evidence` were run with different versions of the brief code; `run.sh` reproduces only the current one (`evidence`).
 - Agents were told not to change files, so this measures orientation, not the first edit.

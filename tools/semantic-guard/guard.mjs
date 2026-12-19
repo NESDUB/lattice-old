@@ -287,17 +287,14 @@ if (mode === 'claude-interrupt') {
 
 // Which of the active capability's steps have commits, read from git with
 // no model: a "Step: n" trailer or "<CAP> step n" / "predicate n" in a commit
-// that names the capability, since the frontier was grounded. Evidence only;
-// settlement stays the owner's.
-const STOP = new Set(['where', 'their', 'there', 'which', 'every', 'other', 'tracks', 'track', 'clips', 'clip', 'older', 'places', 'headless', 'within', 'before', 'after', 'along', 'beside', 'returns', 'through', 'keeping', 'content', 'commands', 'shortcuts', 'arrangement', 'several', 'selected', 'start', 'saving', 'sessions', 'render', 'sound', 'their', 'while', 'about', 'should', 'would', 'could', 'being', 'point', 'halves', 'undone', 'frees', 'drops', 'kept', 'quick', 'looping', 'placed', 'click', 'ruler', 'plays', 'snapped', 'dragging', 'moved', 'models', 'model', 'lanes', 'menu']);
-
+// that names the capability, since the frontier was grounded. Evidence only:
+// the brief never says a step is done (research 07).
 function stepProgress(f) {
   const frontier = json(existsSync('lattice/frontier.json') ? readFileSync('lattice/frontier.json', 'utf8') : null) ?? {};
   const base = frontier.grounded_in_commit && git(['merge-base', '--is-ancestor', frontier.grounded_in_commit, 'HEAD']) !== null ? frontier.grounded_in_commit : null;
   const range = base ? `${base}..HEAD` : 'HEAD';
   const log = git(['log', '--no-merges', '-n', '200', '--format=%h%x1f%B%x1e', range]) ?? '';
   const counts = new Map();
-  const texts = new Map();
   const unlinked = [];
   for (const rec of log.split('\x1e').map((r) => r.trim()).filter(Boolean)) {
     const [sha, msg = ''] = rec.split('\x1f');
@@ -311,7 +308,7 @@ function stepProgress(f) {
       ...m.trailers.filter(([k]) => k.toLowerCase() === 'step').map(([, v]) => Number(String(v).replace(/^CAP-\d+\./, ''))),
       ...[...msg.matchAll(new RegExp(`${f.activeId}[^\\n]*?\\b(?:step|predicate|goal)s? (\\d+)`, 'gi'))].map((x) => Number(x[1])),
     ]);
-    for (const n of steps) if (n >= 1 && n <= f.predicates.length) { counts.set(n, (counts.get(n) ?? 0) + 1); texts.set(n, `${texts.get(n) ?? ''}\n${msg}`); }
+    for (const n of steps) if (n >= 1 && n <= f.predicates.length) counts.set(n, (counts.get(n) ?? 0) + 1);
   }
   const lines = f.predicates.map((p, i) => {
     const c = counts.get(i + 1) ?? 0;
@@ -319,21 +316,7 @@ function stepProgress(f) {
   });
   const done = f.predicates.filter((_, i) => counts.get(i + 1)).length;
   lines.unshift(`Steps with commit evidence: ${done} of ${f.predicates.length}${base ? ` since ${base.slice(0, 7)}` : ''}. Commits are evidence, not completion.`);
-  // Distinctive terms of a step's predicate that none of its commits mention:
-  // a cheap pointer to parts that may not be built (E1 found one this way).
-  const gaps = [];
-  f.predicates.forEach((p, i) => {
-    const text = (texts.get(i + 1) ?? '').toLowerCase();
-    if (!text) return;
-    const mentioned = (w) => {
-      const parts = w.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[\s-]+/).map((x) => x.replace(/(ing|ed|es|s)$/, '')).filter((x) => x.length >= 3);
-      return parts.every((x) => text.includes(x));
-    };
-    const terms = [...new Set(p.match(/[A-Za-z][A-Za-z+-]{4,}/g) ?? [])].filter((w) => !STOP.has(w.toLowerCase()) && !mentioned(w));
-    if (terms.length) gaps.push(`step ${i + 1}: ${terms.slice(0, 4).join(', ')}`);
-  });
-  if (gaps.length) lines.push(`Predicate terms no commit for that step mentions (check before calling it done): ${gaps.join('; ')}.`);
-  if (done === f.predicates.length && !gaps.length) lines.push('Every step has commits that cover its predicate terms: next is reconciliation, where the owner accepts or rejects the evidence.');
+  if (done) lines.push('Not checked against the predicates: confirm every part of a step is built before treating it as done.');
   if (unlinked.length) lines.push(`Recent commits linked to no capability: ${unlinked.slice(0, 3).join('; ')}.`);
   return lines;
 }
