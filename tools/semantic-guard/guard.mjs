@@ -4,7 +4,11 @@
 //
 //   guard.mjs commit-msg <file>     git commit-msg hook (blocks only on governance)
 //   guard.mjs pre-push              git pre-push hook (reads refs on stdin)
-//   guard.mjs claude-post           Claude Code PostToolUse hook (stdin JSON)
+//   guard.mjs claude-post           Claude Code PostToolUse hook: feedback after a commit
+//   guard.mjs claude-pre            Claude Code PreToolUse hook: ask or deny before an action
+//   guard.mjs claude-session        Claude Code SessionStart hook: the compact brief
+//   guard.mjs claude-interrupt      Claude Code Interrupt hook: local parked-work snapshot
+//   guard.mjs claude-stop           Claude Code Stop hook: uncommitted work at the end of a turn
 //   guard.mjs range <base> <head>   Markdown report for a pull request (never fails)
 //   guard.mjs replay [range]        Statistics over existing history, facts as of each commit
 //   guard.mjs suggest               The trailer block for the active capability
@@ -12,8 +16,8 @@
 // Every diagnostic carries a level (hint, warn, block) and, where one is
 // known, the exact command that fixes it. No model, no network.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -186,6 +190,123 @@ if (mode === 'claude-post') {
   process.exit(0);
 }
 
+// --- Claude Code lifecycle adapters ----------------------------------------
+// Each reads the hook JSON on stdin, works from the repository root, stays
+// local (no network) and fails open: any error exits 0 with no output.
+function hookInput() {
+  const hook = json(readFileSync(0, 'utf8')) ?? {};
+  if (hook.cwd) { try { process.chdir(hook.cwd); } catch { /* keep cwd */ } }
+  const top = git(['rev-parse', '--show-toplevel']);
+  if (top) process.chdir(top);
+  return { hook, top };
+}
+const say = (obj) => { process.stdout.write(JSON.stringify(obj)); process.exit(0); };
+const preLevel = (k) => RULES.pre_tool?.[k] ?? 'ask';
+const defaultBranch = () => (git(['symbolic-ref', '--short', 'refs/remotes/origin/HEAD']) ?? 'origin/main').replace(/^origin\//, '');
+
+// What a Bash command would do, as far as a cheap reading can tell.
+function shellIntent(cmd) {
+  const def = defaultBranch();
+  const branch = git(['branch', '--show-current']);
+  const out = [];
+  for (const part of cmd.split(/&&|\|\||;|\n/)) {
+    const c = part.trim();
+    if (/^git\s+push\b/.test(c)) {
+      const words = c.split(/\s+/).slice(2).filter((w) => !w.startsWith('-'));
+      const refs = words.slice(1);
+      const hitsDefault = refs.some((r) => r.replace(/^\+/, '').split(':').pop().replace(/^refs\/heads\//, '') === def)
+        || (refs.length === 0 && branch === def);
+      if (hitsDefault && process.env.LATTICE_GUARD_ALLOW_DEFAULT !== '1') out.push({ key: 'push-to-default-branch', message: `This pushes to ${def}. Agents work on a branch and open a pull request.`, fix: 'git push -u origin HEAD:refs/heads/<branch> && gh pr create' });
+    }
+    if (/^gh\s+pr\s+merge\b/.test(c)) out.push({ key: 'merge-pull-request', message: 'Merging a pull request is the owner\'s call.', fix: 'Leave the pull request open and ask the owner to merge it.' });
+    if (/^gh\s+(issue\s+(close|delete|transfer)|project\s+item-(edit|delete|archive)|repo\s+(delete|edit))\b/.test(c)) out.push({ key: 'github-write', message: 'This changes GitHub state outside your branch and pull request.', fix: 'Describe the change in the pull request or ask the owner.' });
+    const targets = [
+      ...[...c.matchAll(/>>?\s*([^\s|;&>]+)/g)].map((m) => m[1]),
+      ...(/^(tee|sed\s+-i|rm|mv|cp|truncate|perl\s+-[a-z]*i)\b/.test(c) ? c.split(/\s+/).slice(1).filter((w) => !w.startsWith('-') && !/^['"]/.test(w)) : []),
+    ].map((t) => t.replace(/^['"]|['"]$/g, '').replace(/^\.\//, ''));
+    const locked = targets.filter(isLocked);
+    if (locked.length) out.push({ key: 'locked-paths', message: `This shell command writes locked files: ${locked.join(', ')}. They need owner authorization (AGENTS.md rule 3).`, fix: 'Ask the owner first, or work outside the locked paths.' });
+  }
+  return out;
+}
+
+if (mode === 'claude-pre') {
+  try {
+    const { hook, top } = hookInput();
+    if (!top) process.exit(0);
+    const input = hook.tool_input ?? {};
+    let found = [];
+    if (hook.tool_name === 'Bash') found = shellIntent(String(input.command ?? ''));
+    else {
+      const path = String(input.file_path ?? input.notebook_path ?? '');
+      let abs = path;
+      try { abs = realpathSync(resolve(path)); } catch { try { abs = join(realpathSync(dirname(resolve(path))), basename(path)); } catch { /* new path */ } }
+      const rel = abs.startsWith(top + '/') ? abs.slice(top.length + 1) : path.startsWith(top + '/') ? path.slice(top.length + 1) : '';
+      if (rel && isLocked(rel)) found.push({ key: 'locked-paths', message: `${rel} is a locked file. Changes need owner authorization (AGENTS.md rule 3).`, fix: 'The owner approves this prompt to authorize it, or you work outside the locked paths.' });
+    }
+    if (!found.length) process.exit(0);
+    const decision = found.some((x) => preLevel(x.key) === 'deny') ? 'deny' : 'ask';
+    const reason = found.map((x) => `Lattice guard: ${x.message} Fix: ${x.fix}`).join('\n');
+    say({ systemMessage: reason, hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason } });
+  } catch { process.exit(0); }
+}
+
+function parkedLog() {
+  const dir = git(['rev-parse', '--git-path', 'lattice']);
+  return dir ? join(dir, 'parked.jsonl') : null;
+}
+
+if (mode === 'claude-interrupt') {
+  try {
+    const { hook, top } = hookInput();
+    const log = top && parkedLog();
+    if (!log) process.exit(0);
+    const f = facts();
+    const dirty = (git(['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3));
+    const entry = { at: new Date().toISOString(), event: hook.hook_event_name ?? 'Interrupt', session: hook.session_id ?? null, branch: git(['branch', '--show-current']), head: git(['rev-parse', 'HEAD']), capability: f.activeId, dirty, state: 'interrupted' };
+    mkdirSync(dirname(log), { recursive: true });
+    appendFileSync(log, JSON.stringify(entry) + '\n');
+  } catch { /* fail open */ }
+  process.exit(0);
+}
+
+if (mode === 'claude-session') {
+  try {
+    const { hook, top } = hookInput();
+    if (!top || !existsSync('lattice/map.json')) process.exit(0);
+    const f = facts();
+    const cap = f.activeId ? f.caps.get(f.activeId) : null;
+    const branch = git(['branch', '--show-current']);
+    const dirty = (git(['status', '--porcelain']) ?? '').split('\n').filter(Boolean).length;
+    const lines = [`Lattice brief (${hook.source ?? 'start'}): branch ${branch || '(detached)'} at ${git(['rev-parse', '--short', 'HEAD'])}${dirty ? `, ${dirty} uncommitted file${dirty > 1 ? 's' : ''}` : ''}.`];
+    if (cap) {
+      const title = cap.title ?? cap.name ?? cap.outcome ?? '';
+      lines.push(`Active: ${f.activeId}${title ? ` ${String(title).replace(/\.+$/, "").slice(0, 80)}` : ''}. Link commits with "Capability: ${f.activeId}" and "Step: <n>".`);
+      if (f.predicates.length) lines.push(stepMenu(f));
+    } else lines.push('No active capability.');
+    const log = parkedLog();
+    if (log && existsSync(log)) {
+      const last = readFileSync(log, 'utf8').trim().split('\n').slice(-1).map(json)[0];
+      if (last) lines.push(`Last interruption ${last.at.slice(0, 16)}: ${last.branch} at ${String(last.head).slice(0, 7)}, ${last.capability ?? 'no capability'}, ${last.dirty.length} uncommitted file(s).`);
+    }
+    if (existsSync('lattice/handoff.json')) lines.push('A handoff baton exists: run `bun run scripts/lattice.ts handoff check` first.');
+    lines.push('Locked without owner authorization: ' + RULES.locked_paths.join(' ') + '.');
+    say({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines.join('\n') } });
+  } catch { process.exit(0); }
+}
+
+if (mode === 'claude-stop') {
+  try {
+    const { hook, top } = hookInput();
+    if (!top || hook.stop_hook_active || (hook.background_tasks ?? []).length) process.exit(0);
+    const dirty = (git(['status', '--porcelain']) ?? '').split('\n').filter(Boolean).map((l) => l.slice(3)).filter((x) => !isShared(x));
+    if (!dirty.length) process.exit(0);
+    const note = `Lattice guard: ${dirty.length} changed work file(s) are not committed (${dirty.slice(0, 4).join(', ')}${dirty.length > 4 ? ', …' : ''}). Commit them with "Capability:" and "Step:" trailers, or say why they stay uncommitted.`;
+    if (level('uncommitted-at-stop') === 'block') say({ decision: 'block', reason: note });
+    say({ systemMessage: note });
+  } catch { process.exit(0); }
+}
+
 if (mode === 'range') {
   const [base, head] = args;
   const shas = (git(['rev-list', '--reverse', `${base}..${head}`]) ?? '').split('\n').filter(Boolean);
@@ -224,5 +345,5 @@ if (mode === 'suggest') {
   process.exit(0);
 }
 
-process.stderr.write('usage: guard.mjs commit-msg <file> | pre-push | claude-post | range <base> <head> | replay [range] | suggest\n');
+process.stderr.write('usage: guard.mjs commit-msg <file> | pre-push | claude-post | claude-pre | claude-session | claude-interrupt | claude-stop | range <base> <head> | replay [range] | suggest\n');
 process.exit(2);

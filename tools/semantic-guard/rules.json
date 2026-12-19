@@ -76,7 +76,16 @@
     },
     "dependency-cycle": {
       "level": "block"
+    },
+    "uncommitted-at-stop": {
+      "level": "hint"
     }
   },
-  "owner_authorization_pattern": "\\bowner(?:'s)? (?:direction|authori[sz](?:ed|ation)|approv(?:ed|al)|decision|confirm(?:ed|ation)|request(?:ed)?)\\b|\\bauthori[sz]ed by the owner\\b"
+  "owner_authorization_pattern": "\\bowner(?:'s)? (?:direction|authori[sz](?:ed|ation)|approv(?:ed|al)|decision|confirm(?:ed|ation)|request(?:ed)?)\\b|\\bauthori[sz]ed by the owner\\b",
+  "pre_tool": {
+    "push-to-default-branch": "deny",
+    "merge-pull-request": "deny",
+    "github-write": "ask",
+    "locked-paths": "ask"
+  }
 }

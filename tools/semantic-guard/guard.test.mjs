@@ -163,3 +163,82 @@ test('install writes marked hooks, refuses foreign ones and uninstalls cleanly',
   assert.equal(existsSync(join(r.dir, '.git/hooks/pre-push')), true);
   r.done();
 });
+
+// --- Claude Code lifecycle adapters ----------------------------------------
+const hookRun = (mode, payload) => {
+  const r = spawnSync(process.execPath, [GUARD, mode], { cwd: tmpdir(), encoding: 'utf8', input: JSON.stringify(payload) });
+  return r.stdout ? JSON.parse(r.stdout) : null;
+};
+
+test('claude-pre denies pushes to the default branch and merges, asks for locked files, allows the rest', () => {
+  const r = repo();
+  const bash = (command) => hookRun('claude-pre', { tool_name: 'Bash', tool_input: { command }, cwd: r.dir });
+  r.g('checkout', '-q', '-b', 'agents/x');
+  assert.equal(bash('git push origin main').hookSpecificOutput.permissionDecision, 'deny');
+  assert.equal(bash('git add -A && git push origin HEAD:main').hookSpecificOutput.permissionDecision, 'deny');
+  assert.equal(bash('git push -u origin agents/x'), null);
+  assert.equal(bash('git push'), null);
+  r.g('checkout', '-q', 'main');
+  assert.equal(bash('git push').hookSpecificOutput.permissionDecision, 'deny');
+  assert.equal(bash('gh pr merge 3 --merge').hookSpecificOutput.permissionDecision, 'deny');
+  assert.equal(bash('gh issue close 4').hookSpecificOutput.permissionDecision, 'ask');
+  assert.equal(bash('echo x > AGENTS.md').hookSpecificOutput.permissionDecision, 'ask');
+  assert.equal(bash("sed -i '' 's/a/b/' lattice/map.json").hookSpecificOutput.permissionDecision, 'ask');
+  assert.equal(bash('echo x > src/a.js'), null);
+  assert.equal(bash('cat AGENTS.md'), null);
+  const edit = (file_path) => hookRun('claude-pre', { tool_name: 'Edit', tool_input: { file_path }, cwd: r.dir });
+  const locked = edit(join(r.dir, 'lattice/frontier.json'));
+  assert.equal(locked.hookSpecificOutput.permissionDecision, 'ask');
+  assert.match(locked.hookSpecificOutput.permissionDecisionReason, /owner authorization/);
+  assert.equal(edit(join(r.dir, 'src/a.js')), null);
+  r.done();
+});
+
+test('claude-session injects a short brief with the active step menu and the last interruption', () => {
+  const r = repo();
+  writeFileSync(join(r.dir, 'wip.js'), '1');
+  assert.equal(hookRun('claude-interrupt', { hook_event_name: 'Interrupt', session_id: 's1', cwd: r.dir }), null);
+  const parked = readFileSync(join(r.dir, '.git/lattice/parked.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(parked.length, 1);
+  assert.equal(parked[0].capability, 'CAP-2');
+  assert.deepEqual(parked[0].dirty, ['wip.js']);
+  const brief = hookRun('claude-session', { source: 'startup', cwd: r.dir }).hookSpecificOutput.additionalContext;
+  assert.match(brief, /Active: CAP-2/);
+  assert.match(brief, /2 = Snap to bar/);
+  assert.match(brief, /Last interruption/);
+  assert.ok(brief.length < 1200, `brief is ${brief.length} characters`);
+  r.done();
+});
+
+test('claude-stop notes uncommitted work once, and never loops', () => {
+  const r = repo();
+  assert.equal(hookRun('claude-stop', { cwd: r.dir }), null);
+  writeFileSync(join(r.dir, 'wip.js'), '1');
+  assert.match(hookRun('claude-stop', { cwd: r.dir }).systemMessage, /not committed/);
+  assert.equal(hookRun('claude-stop', { cwd: r.dir, stop_hook_active: true }), null);
+  assert.equal(hookRun('claude-stop', { cwd: r.dir, background_tasks: [{ id: 'x' }] }), null);
+  r.done();
+});
+
+test('hooks outside a git repository stay silent', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nogit-'));
+  for (const m of ['claude-pre', 'claude-session', 'claude-interrupt', 'claude-stop']) assert.equal(hookRun(m, { tool_name: 'Bash', tool_input: { command: 'git push origin main' }, cwd: dir }), null, m);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('install --claude-local merges the lifecycle hooks into settings.local.json and removes only its own', () => {
+  const r = repo();
+  const path = join(r.dir, '.claude/settings.local.json');
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify({ permissions: { allow: ['Bash(ls)'] }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'say done' }] }] } }));
+  const inst = (...a) => spawnSync(process.execPath, [join(HERE, 'install.mjs'), r.dir, '--claude-local', ...a], { encoding: 'utf8' });
+  inst(); inst();
+  let s = JSON.parse(readFileSync(path, 'utf8'));
+  assert.deepEqual(Object.keys(s.hooks).sort(), ['Interrupt', 'PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']);
+  assert.equal(s.hooks.Stop.length, 2);
+  assert.equal(s.hooks.PreToolUse.length, 1);
+  inst('--uninstall');
+  s = JSON.parse(readFileSync(path, 'utf8'));
+  assert.deepEqual(s, { permissions: { allow: ['Bash(ls)'] }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'say done' }] }] } });
+  r.done();
+});

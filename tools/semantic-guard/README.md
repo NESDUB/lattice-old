@@ -6,7 +6,11 @@ Deterministic course correction for the Lattice semantic layer (evolution chapte
 |---|---|---|
 | `git commit` | `commit-msg` hook | Prints warnings with the exact fix; blocks only governance breaks |
 | `git push` | `pre-push` hook (opt-in) | Blocks a direct push to the default branch (`LATTICE_GUARD_ALLOW_DEFAULT=1` overrides) |
-| Claude Code | `claude-post` (PostToolUse hook on Bash) | After an agent commits, hands it the warnings and fix inline, once per commit |
+| Claude Code, session start | `claude-session` (SessionStart, also after compaction and resume) | Injects a brief of about 800 characters: branch, active capability and its step menu, last interruption, handoff baton, locked paths |
+| Claude Code, before an action | `claude-pre` (PreToolUse on Bash and file edits) | Denies a push to the default branch and `gh pr merge`; asks the owner before an edit or shell write to a locked file or a GitHub write outside the branch. The reason and fix go to the agent and the owner |
+| Claude Code, after a commit | `claude-post` (PostToolUse on Bash) | Hands the agent the commit's warnings and fix inline, once per commit |
+| Claude Code, interrupt | `claude-interrupt` (Interrupt) | Appends a parked-work snapshot (branch, head, active capability, uncommitted files, state `interrupted`) to `.git/lattice/parked.jsonl`. Local, never committed, no model |
+| Claude Code, end of turn | `claude-stop` (Stop) | Notes uncommitted work files to the owner; `uncommitted-at-stop: block` sends the agent back instead. Never loops (`stop_hook_active`) and stays quiet while background work runs |
 | Pull request | `range <base> <head>` | Markdown report in the job summary; never fails |
 | History | `replay [range] [--all]` | Counts what each rule would have flagged, using the project facts as of each commit |
 | Anywhere | `suggest` | The trailer block for the active capability and its step menu |
@@ -27,10 +31,13 @@ No model, no network. Levels are `hint`, `warn` and `block`; blocks are reserved
 ```bash
 node tools/semantic-guard/install.mjs <repo>              # commit-msg
 node tools/semantic-guard/install.mjs <repo> --pre-push   # also block pushes to the default branch
-node tools/semantic-guard/install.mjs <repo> --uninstall
+node tools/semantic-guard/install.mjs <repo> --claude-local   # also the Claude Code hooks, in .claude/settings.local.json
+node tools/semantic-guard/install.mjs <repo> --uninstall [--claude-local]
 ```
 
-Hooks go into the repository's own `.git/hooks`, so nothing is committed. An existing hook the guard did not write is never overwritten, and a repository with `core.hooksPath` is left alone. The installer prints the Claude Code hook block; adding it to `.claude/settings.json` is the owner's call because `.claude/` is a locked path.
+Hooks go into the repository's own `.git/hooks`, so nothing is committed. An existing hook the guard did not write is never overwritten, and a repository with `core.hooksPath` is left alone. `--claude-local` writes the Claude Code hooks into the personal, git-ignored `.claude/settings.local.json`, merging with what is there and removing only its own entries on uninstall; the committed `.claude/settings.json` is a locked path. Every hook points at one stable command, so changing `rules.json` never changes the settings (Codex asks to re-trust hooks whenever its hook file changes, research 06). The `pre_tool` block in `rules.json` sets `deny` or `ask` per action.
+
+The Claude Code adapters stay local, finish in well under a second, and fail open: an error means no output. Codex (`.codex/hooks.json`, edits arrive as `apply_patch`) and Antigravity CLI (`.agents/hooks.json`) adapters are not written yet.
 
 Hooks can be bypassed (`--no-verify`, a shell). The guard corrects; it does not enforce. Enforcement needs a boundary outside the agent (research 05a/05b).
 
