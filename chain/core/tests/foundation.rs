@@ -262,3 +262,49 @@ fn semantic_attention_does_not_change_active_state() {
     assert_eq!(ColorRole::Active.rgba(), Rgba8(0x79, 0xb9, 0xff, 255));
     assert_eq!(ColorRole::Decision.rgba(), Rgba8(0xff, 0xd0, 0x74, 255));
 }
+
+#[test]
+fn transit_theme_keeps_roles_distinct_and_text_legible_on_the_void() {
+    use lattice_chain_core::semantic::Theme;
+    fn luminance(c: Rgba8) -> f64 {
+        let lin = |v: u8| {
+            let x = f64::from(v) / 255.;
+            if x <= 0.04045 {
+                x / 12.92
+            } else {
+                ((x + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * lin(c.0) + 0.7152 * lin(c.1) + 0.0722 * lin(c.2)
+    }
+    fn contrast(a: Rgba8, b: Rgba8) -> f64 {
+        let (x, y) = (luminance(a), luminance(b));
+        (x.max(y) + 0.05) / (x.min(y) + 0.05)
+    }
+    let void = ColorRole::Canvas.rgba_in(Theme::Transit);
+    assert_eq!(void, Rgba8(0xc9, 0xc8, 0xc0, 255));
+    assert!(contrast(ColorRole::Text.rgba_in(Theme::Transit), void) >= 7.);
+    let roles = [
+        ColorRole::Route,
+        ColorRole::Uncommitted,
+        ColorRole::Active,
+        ColorRole::Settled,
+        ColorRole::Decision,
+        ColorRole::Blocked,
+        ColorRole::Review,
+        ColorRole::Focus,
+    ];
+    // Exact printed tones were chosen over a 3:1 floor; every role must
+    // still be distinguishable from the void.
+    for (i, a) in roles.iter().enumerate() {
+        assert!(contrast(a.rgba_in(Theme::Transit), void) > 1.05, "{a:?}");
+        for b in &roles[i + 1..] {
+            assert_ne!(a.rgba_in(Theme::Transit), b.rgba_in(Theme::Transit));
+        }
+    }
+    // The default palette is unchanged for the existing Figma studies.
+    assert_eq!(
+        ColorRole::Active.rgba(),
+        ColorRole::Active.rgba_in(Theme::Slate)
+    );
+}

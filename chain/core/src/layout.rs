@@ -228,6 +228,86 @@ pub fn solve(
     solve_with_hints(nodes, dependencies, config, &hints)
 }
 
+/// Which way ranks advance in world y. `Down` is the original convention
+/// (roots at y = 0, later ranks below). `Up` keeps roots at y = 0 and grows
+/// toward negative y, so a renderer with y down shows inception at the
+/// bottom and branches travelling upward.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Growth {
+    #[default]
+    Down,
+    Up,
+}
+
+/// `solve` with an explicit growth direction.
+pub fn solve_growing(
+    nodes: &[LayoutNode],
+    dependencies: &[Dependency],
+    config: LayoutConfig,
+    previous: Option<&Layout>,
+    growth: Growth,
+) -> Result<Layout, LayoutError> {
+    let hints = previous.map(Layout::lane_hints).unwrap_or_default();
+    solve_with_hints_growing(nodes, dependencies, config, &hints, growth)
+}
+
+/// `solve_with_hints` with an explicit growth direction. Upward growth is an
+/// exact mirror of the downward solve about y = 0, solved with the footprint's
+/// top and bottom exchanged so every occupied box keeps its configured
+/// orientation (labels stay below their markers). Mirroring is an isometry,
+/// so the clearance audit performed by the downward solve still holds; each
+/// route is rebuilt from its mirrored waypoints by the same fillet routine.
+pub fn solve_with_hints_growing(
+    nodes: &[LayoutNode],
+    dependencies: &[Dependency],
+    config: LayoutConfig,
+    hints: &LaneHints,
+    growth: Growth,
+) -> Result<Layout, LayoutError> {
+    if growth == Growth::Down {
+        return solve_with_hints(nodes, dependencies, config, hints);
+    }
+    let mut swapped = config;
+    swapped.footprint.top = config.footprint.bottom;
+    swapped.footprint.bottom = config.footprint.top;
+    let down = solve_with_hints(nodes, dependencies, swapped, hints)?;
+    let flip = |p: Point| Point::new(p.x, -p.y);
+    let flip_box = |b: Bounds| {
+        Bounds::from_corners(
+            Point::new(b.min().x, -b.max().y),
+            Point::new(b.max().x, -b.min().y),
+        )
+        .ok_or(LayoutError::InvalidGeometry)
+    };
+    let mut slots = BTreeMap::new();
+    for (id, p) in down.slots {
+        slots.insert(
+            id,
+            Placement {
+                center: flip(p.center),
+                occupied: flip_box(p.occupied)?,
+                ..p
+            },
+        );
+    }
+    let mut routes = Vec::with_capacity(down.routes.len());
+    for r in down.routes {
+        let waypoints: Vec<Point> = r.waypoints.iter().copied().map(flip).collect();
+        let path = Path::filleted(&waypoints, config.fillet_radius)
+            .map_err(|_| LayoutError::InvalidGeometry)?;
+        routes.push(LayoutRoute {
+            waypoints,
+            path,
+            ..r
+        });
+    }
+    Ok(Layout {
+        slots,
+        routes,
+        bounds: down.bounds.map(flip_box).transpose()?,
+    })
+}
+
 /// Restore stable preferences from a host-provided checkpoint. This is not
 /// an on-disk format or a persistence implementation.
 pub fn solve_with_hints(

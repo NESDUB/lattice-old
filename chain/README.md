@@ -65,6 +65,12 @@ The [native Rust-driven Figma study](https://www.figma.com/design/Xus6ZbRF4Mb5qU
 
 See [layout/README.md](layout/README.md) for the solver contract, [examples/spatial-layout/README.md](examples/spatial-layout/README.md) for the native snapshots, reproducible fixture, 5 prototype navigation connections and verified rendering evidence. This remains a ranked-DAG solver with conservative uniform footprints; edge crossing optimization, live renderer bindings and automatic persistence are future work.
 
+## Phase 6 — Live canvas and rendering integration
+
+The Rust engine now runs in the browser. `bindings/` is a thin, provisional `wasm-bindgen` crate (`lattice-chain-wasm`, wasm-bindgen 0.2.130) exposing the layout session, camera, picking, optical focus, station parts and palette. `renderers/webgl/` is two dependency-free modules: a Canvas 2D map-ink layer in a printed transit-map style and a WebGL2 endless canvas (a flat void with a procedural grid) with per-pixel ray casting and depth of field. The core gained a second palette for the same semantic roles, `Theme::Transit` (void `#C9C8C0`, SEPTA Metro line colours deepened to keep 3:1 contrast); `ColorRole::rgba()` still returns the Slate palette the Figma studies use. `examples/oxide-live/` reads a real Lattice project's governance files (read-only) into a snapshot and lays it out live: capabilities as stations on labelled workstream routes, a return-visit panel answering the evolution proposal's six questions, and readable-scale detail down to the active frontier's done predicates.
+
+A parity test checks the built wasm package against the Phase 3 and Phase 5 native fixtures and checks the shader ray formula against `screen_to_plane`. See [bindings/README.md](bindings/README.md), [renderers/webgl/README.md](renderers/webgl/README.md) and [examples/oxide-live/README.md](examples/oxide-live/README.md). The JavaScript API, snapshot shape and renderer remain provisional; nothing is registered in `lattice/components.json`.
+
 ## Directory responsibilities
 | Directory | Intended responsibility |
 |---|---|

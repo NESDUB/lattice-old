@@ -3,8 +3,8 @@ use lattice_chain_core::{
     geometry::Point,
     intent::GraphId,
     layout::{
-        solve, Dependency, EdgeKind, Footprint, Layout, LayoutConfig, LayoutError, LayoutNode,
-        MAX_NODES,
+        solve, solve_growing, Dependency, EdgeKind, Footprint, Growth, Layout, LayoutConfig,
+        LayoutError, LayoutNode, MAX_NODES,
     },
     path::Segment,
 };
@@ -389,4 +389,71 @@ fn planned_ownership_preserves_rank_and_changes_only_continuity() {
     let route = after.routes().iter().find(|r| r.to == id("audit")).unwrap();
     assert_eq!(route.kind, EdgeKind::Ownership);
     assert_eq!(route.continuity, Continuity::Planned);
+}
+
+#[test]
+fn upward_growth_puts_roots_at_the_bottom_and_keeps_every_guarantee() {
+    let c = cfg();
+    let deps = [dep("database", "ready", false)];
+    let up = solve_growing(&forest(), &deps, c, None, Growth::Up).unwrap();
+    // Exact mirror of a downward solve whose footprint has top/bottom exchanged.
+    let mut swapped = c;
+    swapped.footprint.top = c.footprint.bottom;
+    swapped.footprint.bottom = c.footprint.top;
+    let down = solve(&forest(), &deps, swapped, None).unwrap();
+    for (id, u) in up.placements() {
+        let d = &down.placements()[id];
+        assert_eq!((u.rank, u.lane, u.visible), (d.rank, d.lane, d.visible));
+        near(u.center.x, d.center.x);
+        near(u.center.y, -d.center.y);
+        // Occupied boxes keep the configured orientation: label space below.
+        near(u.center.y - u.occupied.min().y, c.footprint.top);
+        near(u.occupied.max().y - u.center.y, c.footprint.bottom);
+    }
+    assert_eq!(up.placements()[&id("root")].center, Point::new(0., 0.));
+    assert!(up.placements()[&id("live")].center.y < up.placements()[&id("ready")].center.y);
+    let positions: Vec<_> = up.placements().values().collect();
+    for (i, a) in positions.iter().enumerate() {
+        for b in positions.iter().skip(i + 1) {
+            assert!(
+                a.occupied.max().x < b.occupied.min().x
+                    || a.occupied.min().x > b.occupied.max().x
+                    || a.occupied.max().y < b.occupied.min().y
+                    || a.occupied.min().y > b.occupied.max().y
+            );
+        }
+    }
+    assert_eq!(up.routes().len(), down.routes().len());
+    for (r, d) in up.routes().iter().zip(down.routes()) {
+        let (a, b) = (&up.placements()[&r.from], &up.placements()[&r.to]);
+        near(r.path.length(), d.path.length());
+        let p0 = r.path.sample_fraction(0.).unwrap().point;
+        let p1 = r.path.sample_fraction(1.).unwrap().point;
+        near(p0.y, a.center.y);
+        near(p1.y, b.center.y);
+        for w in r.waypoints.windows(2) {
+            assert!((w[1] - w[0]).y <= 1e-7, "routes travel upward");
+        }
+        for i in 0..=150 {
+            let point = r.path.sample_fraction(i as f64 / 150.).unwrap().point;
+            for other in positions.iter().filter(|p| p.id != r.from && p.id != r.to) {
+                let m = c.clearance + c.route_stroke / 2.;
+                assert!(
+                    point.x < other.occupied.min().x - m
+                        || point.x > other.occupied.max().x + m
+                        || point.y < other.occupied.min().y - m
+                        || point.y > other.occupied.max().y + m
+                );
+            }
+        }
+    }
+    let b = up.bounds().unwrap();
+    assert!(b.max().y <= c.footprint.bottom + 1e-9 && b.min().y < 0.);
+    // Stable expansion holds upward too.
+    let mut grown = forest();
+    grown.push(node("storefront", Some("root"), 2));
+    grown.push(node("checkout", Some("storefront"), 2));
+    let next = solve_growing(&grown, &deps, c, Some(&up), Growth::Up).unwrap();
+    let delta = next.delta_from(&up);
+    assert_eq!((delta.added, delta.moved), (2, 0));
 }

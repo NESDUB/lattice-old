@@ -21,6 +21,17 @@ Phase 5 keeps layout in the renderer-independent Rust core, at [core/src/layout.
 
 `LayoutDelta` reports added, removed, moved and unchanged stable IDs and independently counts visibility changes. It does not execute an action or establish project status.
 
+## Growth direction
+
+`solve_growing` / `solve_with_hints_growing` take a `Growth`. `Down` is the
+original reading (roots at y = 0, later ranks below). `Up` keeps roots at
+y = 0 and grows toward negative y, so inception sits at the bottom and
+branches travel upward. It is computed as an exact mirror of a downward solve
+whose footprint has top and bottom exchanged, so every occupied box keeps its
+configured orientation (labels below markers) and the clearance audit still
+holds; routes are rebuilt from their mirrored waypoints by the same fillet
+routine. `solve` and `solve_with_hints` are unchanged (`Down`).
+
 ## Design choices and limits
 
 - Provisional tuning: 310-unit lane pitch, 224-unit rank pitch, 8-unit route clearance, 6-unit route stroke and 13.6-unit circular radius. The input envelope uses asymmetric label space (36 left, 234 right, 42 top, 64 bottom).
