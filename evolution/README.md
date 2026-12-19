@@ -36,10 +36,11 @@ For the vision, start with [the project evolution map](project-intelligence/10-e
 | [10 · Evolution map](project-intelligence/10-evolution-map.md) | How does the map show product branches, step chains, blockers, variants, priorities and repository status? |
 | [11 · Semantic layer](project-intelligence/11-semantic-layer.md) | What data does the map hook onto, how much is derived from git and GitHub, and what must the AI add while it builds? |
 | [12 · GitHub direction](project-intelligence/12-github-direction.md) | Given the research, which facts should live in files, which in GitHub, and how do agents read and stay on course? |
+| [13 · Runtime and measurement](project-intelligence/13-runtime-and-measurement.md) | What happens between commits, what should Lattice reuse instead of build, and how do we know any of it helps? |
 
 ## Research
 
-Research reports that informed these chapters are kept as received, with their provenance and our spot checks, in [research/](research/README.md). Report 01 covers using GitHub natively as the semantic and governance layer; chapter 12 synthesizes it. Reports 03a (Gemini) and 03b (ChatGPT) answer the same neutral brief on conveying the 25 map items through GitHub usage.
+Research reports that informed these chapters are kept as received, with their provenance and our spot checks, in [research/](research/README.md). Report 01 covers using GitHub natively as the semantic and governance layer; chapter 12 synthesizes it. Reports 03a (Gemini) and 03b (ChatGPT) answer the same neutral brief on conveying the 25 map items through GitHub usage. Report 04 is our qualification experiment for the three ways to hold the work graph. Reports 05a and 05b answer a discovery brief written around Lattice's ten jobs rather than our solutions, and 06a and 06b cover agent runtime hooks; chapter 13 synthesizes them.
 
 ## Example data
 

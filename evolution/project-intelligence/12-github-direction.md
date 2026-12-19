@@ -93,6 +93,10 @@ Both answered the same neutral brief. 03b states it checked official documentati
 [Research 04](../research/04-qualification-experiment.md) ran the qualification plan on a disposable free private repository with synthetic data. Issue-native representation scored 21 of 23 scorable items, files and git alone 22 (offline), and the federated combination 23. Issues alone missed work outside pull requests, parked branches and unmapped commits; files alone missed live pull request and CI state. Issue-native authoring took 53 API writes where the file representation took one 2 KB diff. Three platform behaviours need handling by Lattice: GitHub accepted a dependency cycle, default squash merges dropped commit trailers, and for a few seconds after a push the API reported the previous head's green check as current. Draft pull requests and personal-account issue types and fields both worked on the free private plan.
 
 
+## Direction
+
+[Chapter 13](13-runtime-and-measurement.md) adds a fourth layer, the agent runtime, and the experiments that decide what Lattice keeps.
+
 **One authority per kind of fact, one compiled view of all of them.** Never let two places edit the same field.
 
 1. **Normative truth stays in versioned files.** Axioms, rules (locked paths, one active capability, trailer rules), decisions, component contracts and the active frontier's seams and predicates. They change through pull requests and travel with branches.
